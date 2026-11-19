@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "参数化法兰数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "参数中心"
+    },
+    {
+      "label": "表达式分发"
+    },
+    {
+      "label": "成形"
+    },
+    {
+      "label": "联动验证"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sheet",
+      "type": "backend",
+      "label": "Params 表",
+      "sublabel": "七别名 参数唯一来源",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "改一格全联动"
+    },
+    {
+      "id": "sk",
+      "type": "backend",
+      "label": "草图+特征绑定",
+      "sublabel": "直径/厚度/孔径/孔数",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "=Params.X"
+    },
+    {
+      "id": "shell",
+      "type": "backend",
+      "label": "Thickness 抽壳",
+      "sublabel": "顶面开口 壁 3",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "先于阵列"
+    },
+    {
+      "id": "pat",
+      "type": "backend",
+      "label": "PolarPattern",
+      "sublabel": "Occurrences 绑 HoleN",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "无头设 Tip"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "三路驱动断言",
+      "sublabel": "孔数/孔径/外径",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "8/8 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "sheet-to-sk",
+      "from": "sheet",
+      "to": "sk",
+      "label": "别名引用",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "sk-to-shell",
+      "from": "sk",
+      "to": "shell",
+      "label": "环盘 Pad",
+      "route": "straight"
+    },
+    {
+      "id": "shell-to-pat",
+      "from": "shell",
+      "to": "pat",
+      "label": "浅盆打孔",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        530,
+        200
+      ]
+    },
+    {
+      "id": "pat-to-verify",
+      "from": "pat",
+      "to": "verify",
+      "label": "改单元格",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "解析账本",
+      "items": [
+        "抽壳腔 = (R−t)..(r+t) × (h−t)，V=8790π 逐位吻合",
+        "内孔面偏移出衬不扩腔——常见错解差 1290π",
+        "HoleN 6→8：r5 面 6→8、ΔV=−471.24 精确"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "顺序纪律",
+      "items": [
+        "抽壳放在阵列前：改孔数不摇面引用",
+        "无头 PolarPattern 需显式 body.Tip",
+        "Pocket 挂底面要 Reversed，否则切空气"
+      ]
+    }
+  ]
+}

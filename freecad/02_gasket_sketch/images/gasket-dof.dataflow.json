@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "垫片草图 DoF 消解账本",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "裸几何"
+    },
+    {
+      "label": "定位约束"
+    },
+    {
+      "label": "孔位尺寸"
+    },
+    {
+      "label": "定径尺寸"
+    },
+    {
+      "label": "收敛"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "raw",
+      "type": "backend",
+      "label": "6 圆 · 18 DoF",
+      "sublabel": "外径 60 / 中心孔 20",
+      "stage": 0,
+      "row": 1,
+      "width": 140,
+      "tag": "全部悬空"
+    },
+    {
+      "id": "loc",
+      "type": "backend",
+      "label": "定位 −8",
+      "sublabel": "定心×2 + 孔上轴×4",
+      "stage": 1,
+      "row": 1,
+      "width": 140,
+      "tag": "剩 10"
+    },
+    {
+      "id": "dist",
+      "type": "backend",
+      "label": "孔距 −4",
+      "sublabel": "DistanceX/Y = 22",
+      "stage": 2,
+      "row": 1,
+      "width": 140,
+      "tag": "剩 6"
+    },
+    {
+      "id": "diam",
+      "type": "backend",
+      "label": "定径 −6",
+      "sublabel": "Diameter 60/20/6",
+      "stage": 3,
+      "row": 1,
+      "width": 140,
+      "tag": "剩 0"
+    },
+    {
+      "id": "done",
+      "type": "backend",
+      "label": "完全约束",
+      "sublabel": "FullyConstrained = True",
+      "stage": 4,
+      "row": 1,
+      "width": 140,
+      "tag": "solve=0"
+    }
+  ],
+  "flows": [
+    {
+      "id": "raw-to-loc",
+      "from": "raw",
+      "to": "loc",
+      "label": "18 DoF",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "loc-to-dist",
+      "from": "loc",
+      "to": "dist",
+      "label": "10 DoF",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "dist-to-diam",
+      "from": "dist",
+      "to": "diam",
+      "label": "6 DoF",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "diam-to-done",
+      "from": "diam",
+      "to": "done",
+      "label": "0 DoF",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "账目核对",
+      "items": [
+        "定位 −8 / 孔距 −4 / 定径 −6，合计 −18 恰好归零",
+        "solve()==0 且 redundant=[]，无冗余",
+        "setDatum 外径 60→80，半径 40 线性响应"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "过约束实测",
+      "items": [
+        "完全约束后再钉一条半径约束，solve 变 -2",
+        "-2 会被存进文档，重新打开仍是 -2",
+        "解法：删冗余，或把其中一条改参考尺寸"
+      ]
+    }
+  ]
+}

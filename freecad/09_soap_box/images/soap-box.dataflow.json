@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "香皂盒建模数据流",
+    "locale": "zh-CN",
+    "viewBox": [1080, 560],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "截面" },
+    { "label": "放样" },
+    { "label": "薄壳" },
+    { "label": "驱动实测" }
+  ],
+  "nodes": [
+    { "id": "sec", "type": "backend", "label": "圆角矩形截面", "sublabel": "100×60 R12", "stage": 0, "row": 0, "width": 150, "tag": "36-36 配平" },
+    { "id": "loft", "type": "backend", "label": "AdditiveLoft", "sublabel": "双截面 高 25", "stage": 1, "row": 0, "width": 150, "tag": "146909.7" },
+    { "id": "shell", "type": "backend", "label": "Thickness 开口", "sublabel": "顶面开口 壁 2.5", "stage": 2, "row": 0, "width": 150, "tag": "31090.3" },
+    { "id": "drv", "type": "backend", "label": "外形驱动", "sublabel": "面引用存活实测", "stage": 3, "row": 0, "width": 150, "tag": "ΔV=2625 穿树" }
+  ],
+  "flows": [
+    { "id": "sec-to-loft", "from": "sec", "to": "loft", "label": "双截面", "variant": "emphasis", "route": "straight" },
+    { "id": "loft-to-shell", "from": "loft", "to": "shell", "label": "开口抽壳", "variant": "emphasis", "route": "straight" },
+    { "id": "shell-to-drv", "from": "shell", "to": "drv", "label": "改跨距", "variant": "emphasis", "route": "straight" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "解析账本",
+      "items": [
+        "圆角矩形面积 = L·W − (4−π)R²",
+        "壳体积 = A_out×25 − A_cav×22.5 = 31090.34",
+        "内偏 2.5 自相似：腔 R' = R−2.5"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "引用稳定性对比",
+      "items": [
+        "本篇：Loft 重建后抽壳面引用存活",
+        "项目 5：上游一变倒角棱引用断链",
+        "准则：下游优先引用面，其次可追踪棱"
+      ]
+    }
+  ]
+}

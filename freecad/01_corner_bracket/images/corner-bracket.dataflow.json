@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "L 角码双线建模数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1040,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "建模输入"
+    },
+    {
+      "label": "双线建模"
+    },
+    {
+      "label": "产物"
+    },
+    {
+      "label": "验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "spec",
+      "type": "backend",
+      "label": "尺寸常量区",
+      "sublabel": "60×40×8 + 8×40×42",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "唯一来源"
+    },
+    {
+      "id": "gui",
+      "type": "backend",
+      "label": "GUI 线 · Part Design",
+      "sublabel": "Body→Sketch×2→Pad×2",
+      "stage": 1,
+      "row": 0,
+      "width": 170,
+      "tag": "特征树"
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "脚本线 · Part API",
+      "sublabel": "Part::Box×2 + MultiFuse",
+      "stage": 1,
+      "row": 1,
+      "width": 160,
+      "tag": "无头可断言"
+    },
+    {
+      "id": "guifc",
+      "type": "backend",
+      "label": "corner_bracket_gui.FCStd",
+      "sublabel": "十步手建产物",
+      "stage": 2,
+      "row": 0,
+      "width": 170,
+      "tag": "人工核对"
+    },
+    {
+      "id": "fcstd",
+      "type": "backend",
+      "label": "corner_bracket.FCStd",
+      "sublabel": "saveAs 落盘的文档对象",
+      "stage": 2,
+      "row": 1,
+      "width": 170,
+      "tag": "断言对象"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "verify.py 断言 ×5",
+      "sublabel": "体积/包围盒/参数联动",
+      "stage": 3,
+      "row": 1,
+      "width": 160,
+      "tag": "5/5 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "spec-to-gui",
+      "from": "spec",
+      "to": "gui",
+      "label": "尺寸约束"
+    },
+    {
+      "id": "spec-to-api",
+      "from": "spec",
+      "to": "api",
+      "label": "常量区",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        205,
+        314
+      ]
+    },
+    {
+      "id": "gui-to-guifc",
+      "from": "gui",
+      "to": "guifc",
+      "route": "straight",
+      "label": "手建"
+    },
+    {
+      "id": "api-to-fcstd",
+      "from": "api",
+      "to": "fcstd",
+      "variant": "emphasis",
+      "route": "straight",
+      "label": "落盘"
+    },
+    {
+      "id": "fcstd-to-verify",
+      "from": "fcstd",
+      "to": "verify",
+      "label": "重开并断言",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        830,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "验收即断言",
+      "items": [
+        "体积 32640.000 mm³ 精确命中解析值",
+        "参数联动：Length 60→70 → +3200 线性响应",
+        "包围盒 60×40×50，fuse 后单 Solid"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "双线差异",
+      "items": [
+        "GUI 产物是 PartDesign 特征树，脚本产物是 Part 基元",
+        "几何与验收数字完全一致，双线互证",
+        "断言容差 0.5 mm³ 给 OCC 浮点留余量"
+      ]
+    }
+  ]
+}

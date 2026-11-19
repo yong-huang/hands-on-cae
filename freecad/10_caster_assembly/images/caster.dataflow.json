@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "万向轮装配数据流",
+    "locale": "zh-CN",
+    "viewBox": [1080, 560],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "零件" },
+    { "label": "摆放" },
+    { "label": "配合断言" },
+    { "label": "装配树" }
+  ],
+  "nodes": [
+    { "id": "parts", "type": "backend", "label": "四零件", "sublabel": "板/叉/轮/轴", "stage": 0, "row": 0, "width": 150, "tag": "叉板三刀成形" },
+    { "id": "place", "type": "backend", "label": "Placement 摆位", "sublabel": "无头无 Joint", "stage": 1, "row": 0, "width": 150, "tag": "GUI 才建 Joint" },
+    { "id": "fit", "type": "backend", "label": "配合断言 ×4", "sublabel": "同轴/覆盖/无干涉/孔轴", "stage": 2, "row": 0, "width": 150, "tag": "全零即全对" },
+    { "id": "asm", "type": "backend", "label": "solve()", "sublabel": "无冲突 返回 0", "stage": 3, "row": 0, "width": 150, "tag": "5/5 PASS" }
+  ],
+  "flows": [
+    { "id": "parts-to-place", "from": "parts", "to": "place", "label": "装位", "variant": "emphasis", "route": "straight" },
+    { "id": "place-to-fit", "from": "place", "to": "fit", "label": "几何断言", "variant": "emphasis", "route": "straight" },
+    { "id": "fit-to-asm", "from": "fit", "to": "asm", "label": "无冲突", "variant": "emphasis", "route": "straight" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "配合账本",
+      "items": [
+        "轮孔↔轴 Ø8 同轴：横向偏差 0",
+        "叉板三刀：轮槽+两轴孔（贯穿全长）",
+        "两两 common 全零——贴合不干涉"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "无头边界实测",
+      "items": [
+        "Assembly::Joint 无法 doc.addObject（GUI 层类型）",
+        "solve() 可调用返回 0，但无 Joint 时只查冲突",
+        "Part::Cut 的 Base 不是列表：链式三刀"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "弯管建模数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "路径"
+    },
+    {
+      "label": "扫掠"
+    },
+    {
+      "label": "过渡"
+    },
+    {
+      "label": "联动验证"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "path",
+      "type": "backend",
+      "label": "相切路径",
+      "sublabel": "直 40 + 弧 R30 + 直 40",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "13 DoF 配平"
+    },
+    {
+      "id": "prof",
+      "type": "backend",
+      "label": "截面 Ø20",
+      "sublabel": "YZ 面圆 PipeR",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "3 DoF"
+    },
+    {
+      "id": "pipe",
+      "type": "backend",
+      "label": "AdditivePipe",
+      "sublabel": "沿路径扫 127.1 长",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "39937"
+    },
+    {
+      "id": "flange",
+      "type": "backend",
+      "label": "法兰口 Ø30",
+      "sublabel": "x=-12 处 FlangeR",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "×1.5 绑定"
+    },
+    {
+      "id": "loft",
+      "type": "backend",
+      "label": "Ruled Loft",
+      "sublabel": "圆台 5969",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "过渡"
+    },
+    {
+      "id": "drv",
+      "type": "backend",
+      "label": "双驱动测试",
+      "sublabel": "弯角 +7402 / 表达式自动",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "5/5 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "path-to-prof",
+      "from": "path",
+      "to": "prof",
+      "label": "首段法向",
+      "route": "straight"
+    },
+    {
+      "id": "prof-to-pipe",
+      "from": "prof",
+      "to": "pipe",
+      "label": "截面×路径",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        315,
+        200
+      ]
+    },
+    {
+      "id": "pipe-to-flange",
+      "from": "pipe",
+      "to": "flange",
+      "label": "管口",
+      "variant": "emphasis"
+    },
+    {
+      "id": "flange-to-loft",
+      "from": "flange",
+      "to": "loft",
+      "label": "大端",
+      "variant": "emphasis",
+      "labelAt": [
+        530,
+        200
+      ]
+    },
+    {
+      "id": "loft-to-drv",
+      "from": "loft",
+      "to": "drv",
+      "label": "改 PipeR",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "解析账本",
+      "items": [
+        "管 πr²×(40+15π+40) = 39937.15",
+        "圆台 πh/3×475 = 5969.03，合计 45906.17",
+        "Pappus 定理：弯角体积无需修正"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "表达式与坑",
+      "items": [
+        "FlangeR = PipeR×1.5：改管径法兰口自动跟随",
+        "YZ 面 offset 用局部坐标：局部 Z 才是全局 X",
+        "端点相切自带重合，叠加重合即 solve=-2"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "法兰全套图纸数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "零件"
+    },
+    {
+      "label": "主图页"
+    },
+    {
+      "label": "明细表页"
+    },
+    {
+      "label": "交付"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "flange",
+      "type": "backend",
+      "label": "法兰俯视图",
+      "sublabel": "孔圆可见 8 边",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "Direction z+"
+    },
+    {
+      "id": "detail",
+      "type": "backend",
+      "label": "三件套",
+      "sublabel": "DetailB+Balloon+公差注释",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "锚 (35,0) r15"
+    },
+    {
+      "id": "bom",
+      "type": "backend",
+      "label": "BOM 表挂页",
+      "sublabel": "Spreadsheet→第二页",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "3 行=1 头+2 件"
+    },
+    {
+      "id": "dxf",
+      "type": "backend",
+      "label": "两页 DXF+SVG",
+      "sublabel": "8126/4122 bytes",
+      "stage": 3,
+      "row": 0,
+      "width": 150,
+      "tag": "6/6 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "flange-to-detail",
+      "from": "flange",
+      "to": "detail",
+      "label": "孔区放大",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "detail-to-bom",
+      "from": "detail",
+      "to": "bom",
+      "label": "气泡→清单",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "bom-to-dxf",
+      "from": "bom",
+      "to": "dxf",
+      "label": "导出",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "页面清单",
+      "items": [
+        "主图页 4 视图对象：俯视+放大+气泡+注释",
+        "明细表 3 行 = 1 表头 + 2 零件（行数即件数）",
+        "SVG 含数值文本（70/50）——尺寸文本可 grep"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "实测坑",
+      "items": [
+        "Spreadsheet get 空单元格抛异常——循环要收口",
+        "DetailView 属性是 ShowHighlight 不是 Highlight",
+        "形位公差无符号库：Annotation 字符直书 ⌖"
+      ]
+    }
+  ]
+}

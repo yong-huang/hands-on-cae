@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "插值·积分·形函数工具箱数据流",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "素材" },
+    { "label": "构造" },
+    { "label": "评估" },
+    { "label": "诊断" }
+  ],
+  "nodes": [
+    { "id": "pts", "type": "backend", "label": "素材函数", "sublabel": "13 次随机多项式 + Runge", "stage": 0, "row": 1, "width": 140, "tag": "真值可解析" },
+    { "id": "rules", "type": "backend", "label": "Gauss 节点权重", "sublabel": "np.leggauss(n)", "stage": 0, "row": 3, "width": 150, "tag": "[-1,1] 区间" },
+    { "id": "basis", "type": "backend", "label": "Lagrange 基函数", "sublabel": "L_i(x) 连乘构造", "stage": 1, "row": 1, "width": 150, "tag": "形函数原型" },
+    { "id": "quad", "type": "backend", "label": "张量积求积", "sublabel": "n×n 权重积", "stage": 1, "row": 3, "width": 132, "tag": "外层×内层" },
+    { "id": "iso", "type": "backend", "label": "等参映射", "sublabel": "双线性 N_i + detJ", "stage": 2, "row": 0, "width": 150, "tag": "FEM 桥梁" },
+    { "id": "gl", "type": "backend", "label": "全局插值", "sublabel": "p(x)=Σf(x_i)L_i(x)", "stage": 2, "row": 1, "width": 150, "tag": "发散 59.8" },
+    { "id": "pw", "type": "backend", "label": "分段线性", "sublabel": "np.interp 加密", "stage": 2, "row": 2, "width": 132, "tag": "收敛 3.8e-3" },
+    { "id": "diag", "type": "backend", "label": "断言与对比图", "sublabel": "4 tests + runge.png", "stage": 3, "row": 1, "width": 168, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "pts-to-basis", "from": "pts", "to": "basis", "label": "均匀节点", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "pts-to-pw", "from": "pts", "to": "pw", "label": "分段节点", "fromSide": "bottom", "toSide": "top", "via": [[100, 330], [530, 330]], "labelAt": [315, 345] },
+    { "id": "rules-to-quad", "from": "rules", "to": "quad", "label": "n 点规则", "route": "straight" },
+    { "id": "basis-to-gl", "from": "basis", "to": "gl", "label": "评估 L_i(x)", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "basis-to-iso", "from": "basis", "to": "iso", "label": "同一套 N_i", "route": "top-channel" },
+    { "id": "gl-to-diag", "from": "gl", "to": "diag", "label": "最大误差", "variant": "emphasis", "route": "straight", "labelAt": [600, 225] },
+    { "id": "pw-to-diag", "from": "pw", "to": "diag", "label": "误差（收敛）", "labelAt": [640, 370] },
+    { "id": "iso-to-diag", "from": "iso", "to": "diag", "label": "detJ 全正断言" },
+    { "id": "quad-to-diag", "from": "quad", "to": "diag", "label": "2n-1 精度断言", "fromSide": "top", "toSide": "bottom", "via": [[315, 442], [745, 442]] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "积分主线",
+      "items": [
+        "7 点 Gauss 对 13 次多项式精确到 7.9e-15（2n-1 精度）",
+        "3×3 张量积吃下双 5 次多项式（误差 1.8e-14）",
+        "解析多项式积分充当对照真值"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "插值主线（Runge）",
+      "items": [
+        "均匀节点全局插值阶数越高越炸：误差 0.44 → 59.8",
+        "分段线性加密稳定收敛：误差降到 3.8e-3",
+        "这正是有限元改用分片低阶插值的原因"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "通往 FEM",
+      "items": [
+        "Lagrange 基函数升到二维就是有限元形函数",
+        "等参映射的 detJ>0 是网格合法性底线",
+        "4 条验收断言全绿，性质全部可回归验证"
+      ]
+    }
+  ]
+}

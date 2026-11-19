@@ -1,0 +1,16 @@
+# FreeCAD 生成物（全部可由 freecadcmd build.py 再生成）
+*.FCStd
+*.FCBak
+*.step
+*.stl
+*.dxf
+freecad/*/manifest.json
+freecad/13_flange_drawing_set/flange_top.svg
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# 系统
+.DS_Store

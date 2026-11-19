@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "螺栓建模数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "杆与头"
+    },
+    {
+      "label": "牙槽"
+    },
+    {
+      "label": "阵列"
+    },
+    {
+      "label": "验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "shank",
+      "type": "backend",
+      "label": "光杆 Ø8×30",
+      "sublabel": "圆草图+Pad",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "DoF=0"
+    },
+    {
+      "id": "hex",
+      "type": "backend",
+      "label": "六角头 13×8",
+      "sublabel": "构造圆+5等边",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "27-27 配平"
+    },
+    {
+      "id": "groove",
+      "type": "backend",
+      "label": "V 牙槽 Groove",
+      "sublabel": "60°V P1.25",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "Pappus 10.08/圈"
+    },
+    {
+      "id": "lp",
+      "type": "backend",
+      "label": "LinearPattern ×4",
+      "sublabel": "间距 1.25 轴向",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "无头设 Tip"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "断言 ×6",
+      "sublabel": "含头高驱动穿树",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "6/6 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "shank-to-hex",
+      "from": "shank",
+      "to": "hex",
+      "label": "杆顶叠头",
+      "route": "straight",
+      "labelAt": [
+        100,
+        200
+      ]
+    },
+    {
+      "id": "hex-to-groove",
+      "from": "hex",
+      "to": "groove",
+      "label": "半剖面切槽",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "groove-to-lp",
+      "from": "groove",
+      "to": "lp",
+      "label": "×4 圈",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "lp-to-verify",
+      "from": "lp",
+      "to": "verify",
+      "label": "倒角收尾",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "解析账本",
+      "items": [
+        "六棱柱 (√3/2)×169×8 = 1170.87 精确",
+        "4 圈沟 Pappus 40.32，体积互证圈数",
+        "对边距 bbox Y=13，M8 标准"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "无头边界实测",
+      "items": [
+        "SubtractiveHelix：能切但 isValid=False",
+        "makePipeShell：只出开放壳 solids=0",
+        "V 环槽近似：可断言；真螺纹 GUI 里画"
+      ]
+    }
+  ]
+}

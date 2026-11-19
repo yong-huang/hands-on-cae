@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "计算几何算法集对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "算法实现" },
+    { "label": "对照基准" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "pts", "type": "backend", "label": "随机点与星形", "sublabel": "凸包 500 点 / PIP 1 万点", "stage": 0, "row": 1, "width": 140, "tag": "种子 42" },
+    { "id": "hull", "type": "backend", "label": "凸包·单调链", "sublabel": "Graham 扫描排序变体", "stage": 1, "row": 0, "width": 150, "tag": "回退右转" },
+    { "id": "pip", "type": "backend", "label": "射线法 + 绕数", "sublabel": "even-odd 向量化", "stage": 1, "row": 1, "width": 150, "tag": "凹多边形可用" },
+    { "id": "kdt", "type": "backend", "label": "k-d 树", "sublabel": "交替轴划分 + 剪枝", "stage": 1, "row": 3, "width": 132, "tag": "O(log N) 查询" },
+    { "id": "scipy", "type": "backend", "label": "scipy.ConvexHull", "sublabel": "Qhull 实现", "stage": 2, "row": 0, "width": 150, "tag": "对照基准" },
+    { "id": "mpl", "type": "backend", "label": "matplotlib.path", "sublabel": "contains_points", "stage": 2, "row": 1, "width": 150, "tag": "对照基准" },
+    { "id": "bf", "type": "backend", "label": "向量化暴力", "sublabel": "距离矩阵 argmin", "stage": 2, "row": 3, "width": 132, "tag": "对照真值" },
+    { "id": "diag", "type": "backend", "label": "断言与三图", "sublabel": "5 tests + 3 张 PNG", "stage": 3, "row": 1, "width": 160, "tag": "5 passed" }
+  ],
+  "flows": [
+    { "id": "pts-to-hull", "from": "pts", "to": "hull", "label": "500 点" },
+    { "id": "pts-to-pip", "from": "pts", "to": "pip", "label": "1 万点", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "pts-to-kdt", "from": "pts", "to": "kdt", "label": "2000 点" },
+    { "id": "hull-to-scipy", "from": "hull", "to": "scipy", "label": "顶点集合", "route": "straight" },
+    { "id": "pip-to-mpl", "from": "pip", "to": "mpl", "label": "内点布尔数组", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "kdt-to-bf", "from": "kdt", "to": "bf", "label": "最近邻索引", "route": "straight" },
+    { "id": "scipy-to-diag", "from": "scipy", "to": "diag", "label": "集合一致" },
+    { "id": "mpl-to-diag", "from": "mpl", "to": "diag", "label": "100% 一致", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] },
+    { "id": "bf-to-diag", "from": "bf", "to": "diag", "label": "5000/5000" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "对照即验收",
+      "items": [
+        "凸包 16 顶点集合与 scipy 全等",
+        "PIP 1 万随机点与 matplotlib.path 100% 一致",
+        "k-d 树 5000 次最近邻与暴力法全部一致"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "意外发现",
+      "items": [
+        "k-d 树查询 0.07s 快过向量化暴力 0.14s",
+        "免建 O(N·M) 完整距离矩阵的内存开销是关键",
+        "预写的『暴力更快』被实测打脸，按实测更正"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "谓词是地基",
+      "items": [
+        "orientation 一个叉积撑起凸包回退与绕数",
+        "凹多边形用星形检验，双解法互证",
+        "线段相交含共线重叠等退化情形"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "阶梯轴特征树数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "轮廓"
+    },
+    {
+      "label": "旋转成形"
+    },
+    {
+      "label": "切削"
+    },
+    {
+      "label": "驱动测试"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "prof",
+      "type": "backend",
+      "label": "半剖面轮廓",
+      "sublabel": "9 折线 含退刀槽",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "绝对半径标注"
+    },
+    {
+      "id": "rev",
+      "type": "backend",
+      "label": "Revolution 360°",
+      "sublabel": "绕 X 轴 π×15087",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "单 Solid"
+    },
+    {
+      "id": "gro",
+      "type": "backend",
+      "label": "Groove 密封槽",
+      "sublabel": "环形槽 112π",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "出到轴外"
+    },
+    {
+      "id": "key",
+      "type": "backend",
+      "label": "键槽 Pocket",
+      "sublabel": "顶面下切 4 积分解析",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "484.26"
+    },
+    {
+      "id": "cham",
+      "type": "backend",
+      "label": "Chamfer 两端",
+      "sublabel": "2×45° 284π/3",
+      "stage": 3,
+      "row": 0,
+      "width": 150,
+      "tag": "引用上游棱"
+    },
+    {
+      "id": "drv",
+      "type": "backend",
+      "label": "Len3 驱动测试",
+      "sublabel": "断链→删建恢复",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "+7068.58"
+    }
+  ],
+  "flows": [
+    {
+      "id": "prof-to-rev",
+      "from": "prof",
+      "to": "rev",
+      "label": "绕轴扫掠",
+      "route": "straight"
+    },
+    {
+      "id": "rev-to-gro",
+      "from": "rev",
+      "to": "gro",
+      "label": "Ø30 段",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "gro-to-key",
+      "from": "gro",
+      "to": "key",
+      "label": "同一实体",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        530,
+        200
+      ]
+    },
+    {
+      "id": "key-to-cham",
+      "from": "key",
+      "to": "cham",
+      "label": "顶棱编号",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cham-to-drv",
+      "from": "cham",
+      "to": "drv",
+      "label": "上游改动",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        745,
+        200
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "解析账本",
+      "items": [
+        "旋转 π×15087 = 47397.21 精确",
+        "密封槽 112π、键槽截断弓形积分 484.26",
+        "倒角 = 圆柱段 − 圆台 = 284π/3"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "TopoNaming 实测",
+      "items": [
+        "Len3 驱动后倒角 Touched+Invalid、体积卡住",
+        "恢复 = 删特征按新棱号重建，零参数损失",
+        "重建后 +2250π 精确一致"
+      ]
+    }
+  ]
+}

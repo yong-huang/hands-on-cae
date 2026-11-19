@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "参数化零件库流水线",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "参数"
+    },
+    {
+      "label": "重建"
+    },
+    {
+      "label": "登记"
+    },
+    {
+      "label": "断言"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "params",
+      "type": "backend",
+      "label": "params.json",
+      "sublabel": "三件尺寸唯一来源",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "改一处三件联动"
+    },
+    {
+      "id": "build",
+      "type": "backend",
+      "label": "三件重建",
+      "sublabel": "角码/法兰/轴",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "fuse/布尔/旋转体"
+    },
+    {
+      "id": "manifest",
+      "type": "backend",
+      "label": "manifest.json",
+      "sublabel": "体积/包围盒/参数",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "交付登记簿"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "断言 ×9",
+      "sublabel": "解析+方向+STEP",
+      "stage": 3,
+      "row": 0,
+      "width": 150,
+      "tag": "9/9 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "params-to-build",
+      "from": "params",
+      "to": "build",
+      "label": "只读参数",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "build-to-manifest",
+      "from": "build",
+      "to": "manifest",
+      "label": "实测登记",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "manifest-to-verify",
+      "from": "manifest",
+      "to": "verify",
+      "label": "比对",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "解析账本",
+      "items": [
+        "角码 32640 / 法兰 61261.06=19500π / 轴 46888.27=π×14925",
+        "STEP 回读三件全 0.0000% 差",
+        "参数方向：孔数 6→8 降 500π、轴长 +10 升 2250π"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "实测坑",
+      "items": [
+        "makeCylinder 默认沿 Z：三段叠罗汉体积变小",
+        "期望式手滑系数：先算解析再查实测",
+        "断言与 build 独立解析——不自己抄自己"
+      ]
+    }
+  ]
+}

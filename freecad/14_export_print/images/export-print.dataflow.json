@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "互操作导出数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "BREP 零件"
+    },
+    {
+      "label": "导出"
+    },
+    {
+      "label": "回读"
+    },
+    {
+      "label": "断言"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "brep",
+      "type": "backend",
+      "label": "螺栓+皂盒",
+      "sublabel": "精确面定义",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "V=35116.33"
+    },
+    {
+      "id": "step",
+      "type": "backend",
+      "label": "STEP 导出",
+      "sublabel": "BREP 交换标准",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "回读 0.0000%"
+    },
+    {
+      "id": "stl",
+      "type": "backend",
+      "label": "两档 STL",
+      "sublabel": "coarse/fine+bolt",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "124 面差 0.546%"
+    },
+    {
+      "id": "meshchk",
+      "type": "backend",
+      "label": "Mesh 检查",
+      "sublabel": "isSolid+非流形+体积",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "9/9 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "brep-to-step",
+      "from": "brep",
+      "to": "step",
+      "label": "导出",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        280,
+        200
+      ]
+    },
+    {
+      "id": "brep-to-stl",
+      "from": "brep",
+      "to": "stl",
+      "label": "网格化"
+    },
+    {
+      "id": "stl-to-meshchk",
+      "from": "stl",
+      "to": "meshchk",
+      "label": "Mesh.Mesh 回读",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        480,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "量化结果",
+      "items": [
+        "STEP 回读体积差 0.0000%——BREP 无损",
+        "皂盒网格 0.000%（全平面），螺栓 0.546%（曲面代价）",
+        "闭合口径 = isSolid 且无非流形（isClosed 不存在）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "偏差语义",
+      "items": [
+        "LinearDeflection 只管曲面：平面件两档同 28 面",
+        "偏差越小面越多：精度与文件体积拉扯",
+        "断言挂了先查基准体积再查对象"
+      ]
+    }
+  ]
+}

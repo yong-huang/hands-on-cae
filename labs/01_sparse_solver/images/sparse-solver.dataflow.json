@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "稀疏线性求解工作台数据流",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "方程组" },
+    { "label": "预条件" },
+    { "label": "迭代求解" },
+    { "label": "收敛诊断" }
+  ],
+  "nodes": [
+    { "id": "build", "type": "backend", "label": "方程组生成器", "sublabel": "五点 Laplacian N=2025", "stage": 0, "row": 1, "width": 150, "tag": "SPD" },
+    { "id": "asym", "type": "backend", "label": "随机非对称阵", "sublabel": "2000×2000 对角占优", "stage": 0, "row": 3, "width": 150, "tag": "非对称" },
+    { "id": "jacobi", "type": "backend", "label": "Jacobi", "sublabel": "对角倒数 M⁻¹", "stage": 1, "row": 0, "width": 132, "tag": "对角恒定→退化" },
+    { "id": "ilu", "type": "backend", "label": "ILU 对称模式", "sublabel": "spilu drop_tol=5e-3", "stage": 1, "row": 1, "width": 150, "tag": "M⁻¹" },
+    { "id": "cg", "type": "backend", "label": "共轭梯度 CG", "sublabel": "从零实现", "stage": 2, "row": 1, "width": 132, "tag": "Krylov" },
+    { "id": "cgp", "type": "backend", "label": "plain CG", "sublabel": "无预条件 M=I", "stage": 2, "row": 2, "width": 132, "tag": "124 it" },
+    { "id": "gmres", "type": "backend", "label": "GMRES", "sublabel": "scipy 重启 100", "stage": 2, "row": 3, "width": 132, "tag": "21 it" },
+    { "id": "diag", "type": "backend", "label": "收敛诊断", "sublabel": "convergence.png + pytest", "stage": 3, "row": 2, "width": 168, "tag": "3 passed" }
+  ],
+  "flows": [
+    { "id": "a-to-ilu", "from": "build", "to": "ilu", "label": "系数矩阵 A", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "a-to-jacobi", "from": "build", "to": "jacobi", "label": "系数矩阵 A" },
+    { "id": "a-to-plain", "from": "build", "to": "cgp", "label": "无预条件", "route": "bottom-channel" },
+    { "id": "ilu-to-cg", "from": "ilu", "to": "cg", "label": "z = M⁻¹r", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "jacobi-to-cg", "from": "jacobi", "to": "cg", "label": "z = v/4" },
+    { "id": "plain-to-diag", "from": "cgp", "to": "diag", "label": "残差历史", "route": "straight", "labelAt": [757, 428] },
+    { "id": "cg-to-diag", "from": "cg", "to": "diag", "label": "残差历史", "variant": "emphasis" },
+    { "id": "asym-to-gmres", "from": "asym", "to": "gmres", "label": "非对称 A", "route": "straight" },
+    { "id": "gmres-to-diag", "from": "gmres", "to": "diag", "label": "残差历史" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "主路径：预条件 CG",
+      "items": [
+        "随机右端激发全部特征模态，plain CG 需要 124 次迭代",
+        "对称模式 ILU 预条件把迭代压到 9 次（13.8 倍）",
+        "收敛曲线逐迭代记录相对残差 ‖r‖/‖b‖"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两个数值坑",
+      "items": [
+        "默认 spilu 是带列重排的非对称分解，直接配 CG 会发散",
+        "对角恒定时 Jacobi 退化成常数缩放，迭代数与 plain 相同"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "非对称路径",
+      "items": [
+        "GMRES 不要求预条件子对称，天然适配非对称系数矩阵",
+        "重启 100 的 scipy 实现 21 次迭代收敛到残差 5.9e-09"
+      ]
+    }
+  ]
+}

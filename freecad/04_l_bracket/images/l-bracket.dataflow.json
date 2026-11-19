@@ -1,0 +1,156 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "L 支架特征树数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "草图层"
+    },
+    {
+      "label": "成形"
+    },
+    {
+      "label": "切除"
+    },
+    {
+      "label": "修饰与验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "sketches",
+      "type": "backend",
+      "label": "四张草图",
+      "sublabel": "底板/立板/窗/孔位",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "DoF=0"
+    },
+    {
+      "id": "pad",
+      "type": "backend",
+      "label": "Pad ×2",
+      "sublabel": "底板 12 + 立板 48",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "成形"
+    },
+    {
+      "id": "cut",
+      "type": "backend",
+      "label": "Pocket 穿透",
+      "sublabel": "减重窗 20×20",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "Symmetric"
+    },
+    {
+      "id": "hole",
+      "type": "backend",
+      "label": "Hole 沉头",
+      "sublabel": "4×Ø5 深10 沉头Ø9",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "118° 钻尖"
+    },
+    {
+      "id": "cham",
+      "type": "backend",
+      "label": "Chamfer 2",
+      "sublabel": "顶棱 2×45°",
+      "stage": 3,
+      "row": 0,
+      "width": 150,
+      "tag": "引用 Hole 棱"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "断言 ×6",
+      "sublabel": "含双驱动穿树",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "6/6 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "sk-to-pad",
+      "from": "sketches",
+      "to": "pad",
+      "label": "轮廓",
+      "route": "straight"
+    },
+    {
+      "id": "pad-to-cut",
+      "from": "pad",
+      "to": "cut",
+      "label": "底板+立板",
+      "route": "straight"
+    },
+    {
+      "id": "cut-to-hole",
+      "from": "cut",
+      "to": "hole",
+      "label": "同一实体",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        530,
+        200
+      ]
+    },
+    {
+      "id": "hole-to-cham",
+      "from": "hole",
+      "to": "cham",
+      "label": "顶棱编号",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cham-to-verify",
+      "from": "cham",
+      "to": "verify",
+      "label": "全链重算",
+      "variant": "emphasis",
+      "route": "straight",
+      "labelAt": [
+        745,
+        200
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "重算链实测",
+      "items": [
+        "跨距 64→74（板长 80→90）：ΔV +7200 精确穿树",
+        "R 8→10 外形不变：纯角部效应 −370.83",
+        "一次 recompute 全链收口，无手工步骤"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Pocket 方向语义",
+      "items": [
+        "Symmetric = 对称穿透（−3200，正确）",
+        "Two sides = 两侧限长（实测只 −2000）",
+        "One side = 单向（−0，切进空气）"
+      ]
+    }
+  ]
+}

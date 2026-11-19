@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "阶梯轴工程图数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "零件"
+    },
+    {
+      "label": "图纸"
+    },
+    {
+      "label": "视图"
+    },
+    {
+      "label": "交付"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "part",
+      "type": "backend",
+      "label": "阶梯轴",
+      "sublabel": "三段复刻 Ø20/25/30",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "总长 90"
+    },
+    {
+      "id": "page",
+      "type": "backend",
+      "label": "Page+A4 模板",
+      "sublabel": "DrawSVGTemplate",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "图框"
+    },
+    {
+      "id": "views",
+      "type": "backend",
+      "label": "投影组+剖视",
+      "sublabel": "正/俯/右 + A-A",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "锚定对齐"
+    },
+    {
+      "id": "dims",
+      "type": "backend",
+      "label": "尺寸 ×2",
+      "sublabel": "总长 + Ø30 前缀",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "FormatSpec"
+    },
+    {
+      "id": "dxf",
+      "type": "backend",
+      "label": "DXF 110 图元",
+      "sublabel": "无头交付 PDF 走 GUI",
+      "stage": 3,
+      "row": 0,
+      "width": 150,
+      "tag": "5/5 PASS"
+    }
+  ],
+  "flows": [
+    {
+      "id": "part-to-page",
+      "from": "part",
+      "to": "page",
+      "label": "挂图框",
+      "route": "straight"
+    },
+    {
+      "id": "page-to-views",
+      "from": "page",
+      "to": "views",
+      "label": "正交投影",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "views-to-dims",
+      "from": "views",
+      "to": "dims",
+      "label": "标尺寸",
+      "variant": "emphasis",
+      "labelAt": [
+        560,
+        200
+      ]
+    },
+    {
+      "id": "dims-to-dxf",
+      "from": "dims",
+      "to": "dxf",
+      "label": "writeDXFPage",
+      "variant": "emphasis",
+      "labelAt": [
+        760,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "视图清单",
+      "items": [
+        "6 个视图对象 = 正视 + 组(俯/右) + 剖视 + 2 尺寸",
+        "投影组 Anchor 对齐：拖锚全组跟随",
+        "DXF ENTITIES 110 图元 ≥ 50 阈值"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "无头 PDF 边界",
+      "items": [
+        "DrawPage 无 exportPageAsPdf（实测）",
+        "DXF 走 writeDXFPage 无头可用",
+        "PDF 在 GUI 里右键导出"
+      ]
+    }
+  ]
+}

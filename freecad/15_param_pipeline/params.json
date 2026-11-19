@@ -1,0 +1,5 @@
+{
+  "bracket": {"baseL": 60, "baseW": 40, "baseH": 8, "upT": 8, "upW": 40, "upH": 42},
+  "flange":  {"outerD": 100, "boreD": 40, "holeD": 10, "pcdD": 70, "holes": 6, "thick": 10},
+  "shaft":   {"r1": 10, "l1": 28, "r2": 12.5, "l2": 20, "r3": 15, "len3": 40}
+}

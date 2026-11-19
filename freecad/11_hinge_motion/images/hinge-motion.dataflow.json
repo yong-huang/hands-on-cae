@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "铰链运动验证数据流",
+    "locale": "zh-CN",
+    "viewBox": [
+      1080,
+      560
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "零件"
+    },
+    {
+      "label": "运动摆位"
+    },
+    {
+      "label": "三状态断言"
+    },
+    {
+      "label": "结论"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "parts",
+      "type": "backend",
+      "label": "两叶+销",
+      "sublabel": "孔同轴 z 线 (4,15)",
+      "stage": 0,
+      "row": 0,
+      "width": 150,
+      "tag": "0° 合位落盘"
+    },
+    {
+      "id": "rot",
+      "type": "backend",
+      "label": "旋转矩阵",
+      "sublabel": "绕销轴 ±90°",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "平移-旋转-回移"
+    },
+    {
+      "id": "states",
+      "type": "backend",
+      "label": "三状态断言",
+      "sublabel": "合位/开位/爆炸",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "common+投影+距离"
+    },
+    {
+      "id": "verdict",
+      "type": "backend",
+      "label": "5/5 PASS",
+      "sublabel": "GUI 建 Joint 同口径",
+      "stage": 3,
+      "row": 0,
+      "width": 150,
+      "tag": "266 mm² 互证"
+    }
+  ],
+  "flows": [
+    {
+      "id": "parts-to-rot",
+      "from": "parts",
+      "to": "rot",
+      "label": "活动叶",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "rot-to-states",
+      "from": "rot",
+      "to": "states",
+      "label": "逐帧姿势",
+      "variant": "emphasis",
+      "route": "straight"
+    },
+    {
+      "id": "states-to-verdict",
+      "from": "states",
+      "to": "verdict",
+      "label": "全绿收口",
+      "variant": "emphasis",
+      "route": "straight"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "状态账本",
+      "items": [
+        "0° 合位：common=0、孔横向偏差 0",
+        "90° 开位：common=0 + xy 重叠 266 mm²",
+        "爆炸位：distToShape=20.00 精确分离"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "姿态证据",
+      "items": [
+        "只看 common 会漏判方向摆反（common 恒 0）",
+        "266 是 −90° 特征值：+90° 只剩 57、180° 只有 112",
+        "销-孔横向偏差与嵌人体积双断言零容忍"
+      ]
+    }
+  ]
+}

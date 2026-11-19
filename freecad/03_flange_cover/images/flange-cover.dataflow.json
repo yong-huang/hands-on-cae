@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "六孔法兰盖建模数据流",
+    "locale": "zh-CN",
+    "viewBox": [1080, 560],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "裸几何" },
+    { "label": "约束配平" },
+    { "label": "成形" },
+    { "label": "验收" }
+  ],
+  "nodes": [
+    { "id": "raw", "type": "backend", "label": "9 圆 · 27 DoF", "sublabel": "8 真圆 + 1 构造分布圆", "stage": 0, "row": 1, "width": 150, "tag": "外100/孔40/6×10" },
+    { "id": "cons", "type": "backend", "label": "27 约束 −27", "sublabel": "弦长=半径锁 6 孔均布", "stage": 1, "row": 1, "width": 150, "tag": "DoF=0" },
+    { "id": "pad", "type": "backend", "label": "嵌套 Pad", "sublabel": "8 轮廓 → 1 体 + 7 孔", "stage": 2, "row": 1, "width": 150, "tag": "奇偶判内外" },
+    { "id": "verify", "type": "backend", "label": "断言 ×6", "sublabel": "体积/圆柱面/双驱动", "stage": 3, "row": 1, "width": 150, "tag": "6/6 PASS" }
+  ],
+  "flows": [
+    { "id": "raw-to-cons", "from": "raw", "to": "cons", "label": "挂圆+弦长", "variant": "emphasis", "route": "straight" },
+    { "id": "cons-to-pad", "from": "cons", "to": "pad", "label": "Wires=8", "variant": "emphasis", "route": "straight" },
+    { "id": "pad-to-verify", "from": "pad", "to": "verify", "label": "Body.Shape", "variant": "emphasis", "route": "straight" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "账目核对",
+      "items": [
+        "27 DoF 恰好配平（漏 6 孔径时靠冗余探针定位）",
+        "体积 61261.06 mm³ = 19500π，误差 0.000",
+        "圆柱面按半径：5mm×6、50mm×1、20mm×1"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "构造几何",
+      "items": [
+        "构造圆只喂约束不进 Shape（Wires=8 为证）",
+        "忘切构造模式：实线圆进轮廓，多出环形废体",
+        "嵌套按奇偶深度判定：0 层体、1 层孔、2 层再成体"
+      ]
+    }
+  ]
+}
