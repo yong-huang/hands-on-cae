@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "瞬态热传导时间积分对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "半离散" },
+    { "label": "时间积分" },
+    { "label": "校验" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "semi", "type": "backend", "label": "半离散 ODE 组", "sublabel": "P1 差分 h=0.01", "stage": 0, "row": 1, "width": 140, "tag": "dt_crit=h²/2α" },
+    { "id": "expl", "type": "backend", "label": "显式 1.5×dt_crit", "sublabel": "FTCS", "stage": 1, "row": 0, "width": 150, "tag": "87 步爆炸 1.3e10" },
+    { "id": "expl2", "type": "backend", "label": "显式 0.9×dt_crit", "sublabel": "CFL 边界内侧", "stage": 1, "row": 2, "width": 150, "tag": "有界" },
+    { "id": "impl", "type": "backend", "label": "θ=1 隐式", "sublabel": "LU 分解复用", "stage": 1, "row": 3, "width": 140, "tag": "无条件稳定" },
+    { "id": "chk", "type": "backend", "label": "能量与稳态", "sublabel": "L2 单调 + 1-x 对照", "stage": 2, "row": 1, "width": 140, "tag": "4.2e-13" },
+    { "id": "diag", "type": "backend", "label": "断言与 GIF", "sublabel": "4 tests + heat_compare", "stage": 3, "row": 1, "width": 150, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "semi-to-expl", "from": "semi", "to": "expl", "label": "1.5×" },
+    { "id": "semi-to-expl2", "from": "semi", "to": "expl2", "label": "0.9×", "variant": "emphasis", "labelAt": [246, 330] },
+    { "id": "semi-to-impl", "from": "semi", "to": "impl", "label": "任意", "labelAt": [380, 429] },
+    { "id": "expl-to-chk", "from": "expl", "to": "chk", "label": "发散检测" },
+    { "id": "expl2-to-chk", "from": "expl2", "to": "chk", "label": "有界", "labelAt": [500, 330] },
+    { "id": "impl-to-chk", "from": "impl", "to": "chk", "label": "能量序列", "variant": "emphasis", "labelAt": [510, 470] },
+    { "id": "chk-to-diag", "from": "chk", "to": "diag", "label": "断言 ×4", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "CFL 两面验证",
+      "items": [
+        "1.5×dt_crit 第 87 步幅值爆到 1.3e10（断言捕获）",
+        "0.9×dt_crit 有界衰减——同一格式两侧对照",
+        "发散帧也入历史供检查"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "初值函数的语义坑",
+      "items": [
+        "初值只返回内点 99 个，隐式按全场 101 解算——尺寸错位",
+        "全场含端点的版本一次修复两处调用",
+        "隐式 rhs 的左端固定值 1 要显式加进方程"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "稳态是终审",
+      "items": [
+        "t=10 时 e^{-π²t}≈1e-43，扰动彻底衰尽",
+        "全场与 1-x 最大误差 4.2e-13",
+        "能量 L2 范数逐时间步单调不增"
+      ]
+    }
+  ]
+}

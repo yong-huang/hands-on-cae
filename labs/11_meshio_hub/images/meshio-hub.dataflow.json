@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "meshio 格式转换中枢对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "源" },
+    { "label": "转换" },
+    { "label": "读回对照" },
+    { "label": "判定" }
+  ],
+  "nodes": [
+    { "id": "gmsh", "type": "backend", "label": "gmsh .msh", "sublabel": "fluid/wall/farfield 三组", "stage": 0, "row": 1, "width": 140, "tag": "Msh 2.2" },
+    { "id": "xf", "type": "backend", "label": "to_solver →XDMF", "sublabel": "三角+phys，P13 接口", "stage": 1, "row": 0, "width": 150, "tag": "h5py 后端" },
+    { "id": "vtu", "type": "backend", "label": "to_vtu →VTU", "sublabel": "P21 PyVista 接口", "stage": 1, "row": 2, "width": 140, "tag": "XML+base64" },
+    { "id": "rt", "type": "backend", "label": "roundtrip 对照", "sublabel": "节点/三角/坐标/标签", "stage": 2, "row": 1, "width": 140, "tag": "坐标误差 0" },
+    { "id": "diag", "type": "backend", "label": "断言 ×4", "sublabel": "含依赖方向检查", "stage": 3, "row": 1, "width": 140, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "gmsh-to-xf", "from": "gmsh", "to": "xf", "label": "三角+标签", "variant": "emphasis" },
+    { "id": "gmsh-to-vtu", "from": "gmsh", "to": "vtu", "label": "三角+标签" },
+    { "id": "xf-to-rt", "from": "xf", "to": "rt", "label": "读回", "variant": "emphasis" },
+    { "id": "vtu-to-rt", "from": "vtu", "to": "rt", "label": "读回" },
+    { "id": "rt-to-diag", "from": "rt", "to": "diag", "label": "断言 ×4", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "两个版本坑",
+      "items": [
+        "gmsh 默认 MshFileVersion 4.1 的物理块 meshio 读不全",
+        "钉 2.2 后三组标签完整导出",
+        "cell_data 按 cell block 对齐，取 triangle 位次才是流体标签"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "回环逐位保真",
+      "items": [
+        "XDMF(HDF5) 存 double：坐标误差 0.00e+00",
+        "4201 三角顶点集合全等（顺序可变）",
+        "物理标签多重集一致"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "接口方向固定",
+      "items": [
+        "to_solver/to_vtu 是模块级函数供下游 import",
+        "断言源码不含 skfem import——依赖方向 P13→P11",
+        "h5py 是 XDMF 后端依赖，易漏装"
+      ]
+    }
+  ]
+}

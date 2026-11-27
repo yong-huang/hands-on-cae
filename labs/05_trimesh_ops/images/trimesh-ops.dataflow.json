@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "trimesh 网格几何操作台对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "几何操作" },
+    { "label": "解析对照" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "geo", "type": "backend", "label": "盒与球源网格", "sublabel": "icosphere 5120 面", "stage": 0, "row": 1, "width": 150, "tag": "watertight 输入" },
+    { "id": "bool", "type": "backend", "label": "布尔交集", "sublabel": "manifold3d 引擎", "stage": 1, "row": 0, "width": 140, "tag": "watertight 输出" },
+    { "id": "ray", "type": "backend", "label": "ray casting", "sublabel": "中心 6 方向探针", "stage": 1, "row": 1, "width": 140, "tag": "解析半边 0.5" },
+    { "id": "sdf", "type": "backend", "label": "SDF 采样", "sublabel": "表面均匀 5000 点", "stage": 1, "row": 3, "width": 140, "tag": "零等值面" },
+    { "id": "snap", "type": "backend", "label": "解析对照", "sublabel": "球体积 / 半边长 / 半径", "stage": 2, "row": 1, "width": 150, "tag": "真值可解析" },
+    { "id": "diag", "type": "backend", "label": "断言与对比图", "sublabel": "4 tests + boolean_compare", "stage": 3, "row": 1, "width": 160, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "geo-to-bool", "from": "geo", "to": "bool", "label": "两实体" },
+    { "id": "geo-to-ray", "from": "geo", "to": "ray", "label": "单位盒", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "geo-to-sdf", "from": "geo", "to": "sdf", "label": "球面网格" },
+    { "id": "bool-to-snap", "from": "bool", "to": "snap", "label": "体积" },
+    { "id": "ray-to-snap", "from": "ray", "to": "snap", "label": "命中距离", "route": "straight", "labelAt": [455, 314] },
+    { "id": "sdf-to-snap", "from": "sdf", "to": "snap", "label": "距离统计" },
+    { "id": "snap-to-diag", "from": "snap", "to": "diag", "label": "断言 ×4", "variant": "emphasis", "route": "straight", "labelAt": [640, 228] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "布尔与解析",
+      "items": [
+        "球含于盒内的交集=球：解析体积 4/3 π r³",
+        "icosphere 离散化误差 0.216% < 1% 阈值",
+        "布尔引擎保证结果 watertight"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "命中顺序是隐藏坑",
+      "items": [
+        "intersects_id 按命中顺序返回，不是发射顺序",
+        "face_normals[index_tri] 必须按 index_ray 重排",
+        "重排后 6/6 命中距离恰为半边长 0.5"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "符号语义",
+      "items": [
+        "trimesh 约定网格内部 SDF 为正",
+        "表面采样点即零等值面，距离 std 0.02%",
+        "依赖 rtree：ray_triangle 后端的空间索引"
+      ]
+    }
+  ]
+}

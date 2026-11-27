@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "2D 泊松方程 skfem 全链对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "弱形式装配" },
+    { "label": "校验" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "mfg", "type": "backend", "label": "制造解", "sublabel": "u=sinπx sinπy, f 解析", "stage": 0, "row": 1, "width": 150, "tag": "边界恒 0" },
+    { "id": "unif", "type": "backend", "label": "均匀网格 2..5 层", "sublabel": "MeshTri.refined", "stage": 0, "row": 3, "width": 150, "tag": "收敛实验" },
+    { "id": "p1p2", "type": "backend", "label": "P1/P2 装配求解", "sublabel": "laplace 弱形式+condense", "stage": 1, "row": 1, "width": 160, "tag": "scikit-fem" },
+    { "id": "gmsh", "type": "backend", "label": "gmsh 非结构网格", "sublabel": "经 P11 to_solver", "stage": 1, "row": 3, "width": 150, "tag": "P11→P13 依赖" },
+    { "id": "l2", "type": "backend", "label": "L2 误差泛函", "sublabel": "高精度求积逐点对照", "stage": 2, "row": 1, "width": 150, "tag": "对 h 拟合阶数" },
+    { "id": "diag", "type": "backend", "label": "断言与云图", "sublabel": "4 tests + poisson_cloud", "stage": 3, "row": 1, "width": 150, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "mfg-to-p1p2", "from": "mfg", "to": "p1p2", "label": "f 与真值", "variant": "emphasis", "route": "straight", "labelAt": [255, 314] },
+    { "id": "unif-to-p1p2", "from": "unif", "to": "p1p2", "label": "P1/P2 网格" },
+    { "id": "gmsh-to-p1p2", "from": "gmsh", "to": "p1p2", "label": "非结构三角化" },
+    { "id": "p1p2-to-l2", "from": "p1p2", "to": "l2", "label": "uh 场", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "l2-to-diag", "from": "l2", "to": "diag", "label": "阶数断言", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "收敛阶对 h 拟合",
+      "items": [
+        "err~h^p 而 ndof~h^-2，对 ndof 拟合斜率减半",
+        "P2 实测 1.576 恰为 3/2——理论自洽的错法",
+        "改对 h=1/√ndof 拟合：P1=2.15、P2=3.15"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "skfem 12 API 两处",
+      "items": [
+        "helpers 里 grad 要显式 import",
+        "Functional 里 w.w 已是数组，w.w[0] 取到零号基函数",
+        "网格无 boundaries 字典时 draw 不传 boundaries 参数"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "非结构不输均匀",
+      "items": [
+        "gmsh 377 自由度节点误差 8.0e-04",
+        "均匀 289 自由度误差 3.2e-03，比值 0.25",
+        "P11 to_solver 接口两行完成网格接入"
+      ]
+    }
+  ]
+}

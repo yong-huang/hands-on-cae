@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "B 样条与 NURBS 引擎对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "递推" },
+    { "label": "构造" },
+    { "label": "对照与出图" }
+  ],
+  "nodes": [
+    { "id": "knots", "type": "backend", "label": "节点向量", "sublabel": "clamped + 随机内节点", "stage": 0, "row": 1, "width": 150, "tag": "重复度可控" },
+    { "id": "basis", "type": "backend", "label": "Cox-de Boor 基函数", "sublabel": "0 次指示逐阶递推", "stage": 1, "row": 1, "width": 160, "tag": "N_{i,p}" },
+    { "id": "curve", "type": "backend", "label": "B 样条曲线", "sublabel": "Σ N_i P_i", "stage": 2, "row": 0, "width": 132, "tag": "对照 scipy" },
+    { "id": "surface", "type": "backend", "label": "张量积曲面", "sublabel": "ΣΣ Nu Nv P_ij", "stage": 2, "row": 1, "width": 132, "tag": "对照 NdBSpline" },
+    { "id": "circle", "type": "backend", "label": "NURBS 全圆", "sublabel": "Σw N P / Σw N", "stage": 2, "row": 3, "width": 132, "tag": "权 1/√2 交替" },
+    { "id": "diag", "type": "backend", "label": "断言与三图", "sublabel": "4 tests + basis/circle/surface", "stage": 3, "row": 1, "width": 160, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "knots-to-basis", "from": "knots", "to": "basis", "label": "0 次→p 次", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "basis-to-curve", "from": "basis", "to": "curve", "label": "线性组合" },
+    { "id": "basis-to-surface", "from": "basis", "to": "surface", "label": "张量积", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "basis-to-circle", "from": "basis", "to": "circle", "label": "有理化" },
+    { "id": "curve-to-diag", "from": "curve", "to": "diag", "label": "误差 6.7e-16" },
+    { "id": "surface-to-diag", "from": "surface", "to": "diag", "label": "6.7e-16", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] },
+    { "id": "circle-to-diag", "from": "circle", "to": "diag", "label": "半径 2.2e-16" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "机器精度对照",
+      "items": [
+        "曲线与基函数矩阵对照 scipy 误差 6.7e-16",
+        "张量积曲面对照 scipy.NdBSpline 同级精度",
+        "四角与控制网格角点精确重合（0.0）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "端点约定是隐藏坑",
+      "items": [
+        "半开区间 [t_i, t_{i+1}) 让 u=t_max 处基函数全为 0",
+        "零长度的 clamped 尾区间在递推中因长度 0 被丢弃",
+        "约定 u=t_max 归入最后一个非零长度区间后才与 scipy 全等"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "有理化的力量",
+      "items": [
+        "权因子 1/√2 让二次曲线精确表示圆",
+        "整圆由 4 段 90° 圆弧拼接，9 个控制点",
+        "400 采样点半径误差 2.2e-16"
+      ]
+    }
+  ]
+}

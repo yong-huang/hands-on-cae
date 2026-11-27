@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "J2 塑性 Newton-Raphson 攻坚",
+    "locale": "zh-CN",
+    "viewBox": [
+      1040,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "载荷增量与材料"
+    },
+    {
+      "label": "组装与迭代"
+    },
+    {
+      "label": "收敛与残留"
+    },
+    {
+      "label": "报告与验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "load",
+      "type": "backend",
+      "label": "载荷步增量加载",
+      "sublabel": "10:1 双轴·加载 20 步+卸载 20 步",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "p 至 2σ_y"
+    },
+    {
+      "id": "rmap",
+      "type": "backend",
+      "label": "径向返回映射",
+      "sublabel": "J2 关联流动·逐 q 点·末步提交",
+      "stage": 0,
+      "row": 3,
+      "width": 150,
+      "tag": "塑性乘子 Δγ"
+    },
+    {
+      "id": "newton",
+      "type": "backend",
+      "label": "Newton 迭代",
+      "sublabel": "r=f−∫Bᵀσ·u←u+K⁻¹r",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "5~9 iters"
+    },
+    {
+      "id": "ctan",
+      "type": "backend",
+      "label": "一致切线组装",
+      "sublabel": "复合算子微分链·FD 验证",
+      "stage": 1,
+      "row": 0,
+      "width": 150,
+      "tag": "对称·5e-10"
+    },
+    {
+      "id": "quad",
+      "type": "backend",
+      "label": "二次收敛验收",
+      "sublabel": "末两步残差比 1.2e-05",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "≥10×"
+    },
+    {
+      "id": "res",
+      "type": "backend",
+      "label": "塑性残留",
+      "sublabel": "卸载后 α=5.59·u_res=4.86",
+      "stage": 2,
+      "row": 3,
+      "width": 150,
+      "tag": "双向断言"
+    },
+    {
+      "id": "curve",
+      "type": "backend",
+      "label": "载荷-位移曲线",
+      "sublabel": "屈服平台斜率比 0.009",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "PNG"
+    },
+    {
+      "id": "diag",
+      "type": "backend",
+      "label": "pytest 验收",
+      "sublabel": "收敛/残留/平台/产物 4 断言",
+      "stage": 3,
+      "row": 2,
+      "width": 150,
+      "tag": "4 passed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "load-to-rmap",
+      "from": "load",
+      "to": "rmap",
+      "label": "应变 ε",
+      "labelAt": [
+        315,
+        314
+      ]
+    },
+    {
+      "id": "rmap-to-newton",
+      "from": "rmap",
+      "to": "newton",
+      "label": "σ·C_t",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ctan-to-newton",
+      "from": "ctan",
+      "to": "newton",
+      "label": "K_t",
+      "labelAt": [
+        100,
+        238
+      ]
+    },
+    {
+      "id": "newton-to-quad",
+      "from": "newton",
+      "to": "quad",
+      "label": "残差历史"
+    },
+    {
+      "id": "newton-to-res",
+      "from": "newton",
+      "to": "res",
+      "label": "卸载终态",
+      "labelAt": [
+        420,
+        314
+      ]
+    },
+    {
+      "id": "quad-to-curve",
+      "from": "quad",
+      "to": "curve",
+      "label": "收敛数据"
+    },
+    {
+      "id": "curve-to-diag",
+      "from": "curve",
+      "to": "diag",
+      "label": "曲线 PNG",
+      "labelAt": [
+        745,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "一致切线与二次收敛",
+      "items": [
+        "切线 = 返回映射的精确微分：逐列施加同一微分链，FD 一致到 5e-10",
+        "张量内积 σ_xy 分量双计（|s|²=Σs_ii²+2s_xy²）——漏计则切线不对称且错",
+        "一致切线塑性步残差比 1.2e-05；非一致切线只有线性收敛"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "踩过的装配坑",
+      "items": [
+        "内力 σ 分量错拿 σ_zz 当 τ：fint 与 K·u 差 77%，Newton 永发散",
+        "探针均值把整条中心线 dof 都平均：位移读数少一半",
+        "残差范数只取自由 dof：支座反力永不归零，判据永不满足"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "物理与数值口径",
+      "items": [
+        "10:1 双轴接近单轴应力态：等比双轴受体积弹性限制出不了平台",
+        "载荷控制 + 近理想塑性（H'=E/200）= 位移跑增，塑性失稳经典形态",
+        "平台斜率比 0.009；卸载沿弹性线回到残余位移 4.86"
+      ]
+    }
+  ]
+}

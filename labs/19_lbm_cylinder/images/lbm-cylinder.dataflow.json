@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "LBM 圆柱绕流对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "D2Q9 初始化" },
+    { "label": "碰撞-平流循环" },
+    { "label": "监测与筛选" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "init", "type": "backend", "label": "平衡分布初始化", "sublabel": "Re=100 ω=1.8868", "stage": 0, "row": 1, "width": 150, "tag": "420×80 格子" },
+    { "id": "loop", "type": "backend", "label": "碰撞+平流循环", "sublabel": "60000 步 全向量化", "stage": 1, "row": 1, "width": 150, "tag": "bounce-back 固壁" },
+    { "id": "bc", "type": "backend", "label": "边界三件套", "sublabel": "恒密度入口/守恒出口/反弹", "stage": 1, "row": 3, "width": 150, "tag": "质量漂移根源" },
+    { "id": "mass", "type": "backend", "label": "质量守恒监测", "sublabel": "漂移+全局重归一", "stage": 2, "row": 0, "width": 150, "tag": "1.07e-3→2e-16" },
+    { "id": "st", "type": "backend", "label": "Strouhal 估计", "sublabel": "尾流过零周期×stride", "stage": 2, "row": 2, "width": 150, "tag": "0.2105" },
+    { "id": "diag", "type": "backend", "label": "断言与涡街 GIF", "sublabel": "3 tests + vortex.gif", "stage": 3, "row": 1, "width": 150, "tag": "3 passed" }
+  ],
+  "flows": [
+    { "id": "init-to-loop", "from": "init", "to": "loop", "label": "f0", "variant": "emphasis", "route": "straight", "labelAt": [230, 314] },
+    { "id": "loop-to-bc", "from": "loop", "to": "bc", "label": "边界处理", "route": "straight", "labelAt": [420, 440] },
+    { "id": "loop-to-mass", "from": "loop", "to": "mass", "label": "每万步质量" },
+    { "id": "loop-to-st", "from": "loop", "to": "st", "label": "尾流 uy 采样" },
+    { "id": "mass-to-diag", "from": "mass", "to": "diag", "label": "守恒断言" },
+    { "id": "st-to-diag", "from": "st", "to": "diag", "label": "St 区间断言", "variant": "emphasis" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "物理参数自洽",
+      "items": [
+        "Re=100 需要 ω=1.8868（ν=(1/ω-0.5)/3）",
+        "初版 Re 公式漏除 3 打印成 2.0",
+        "BGK 高 Re 时 ω→2 附近精度受限"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "边界决定质量",
+      "items": [
+        "入口密度取本地值/恒定值都漏质量（1.07e-3）",
+        "出口列质量对齐前流列仍是 1.07e-3",
+        "检查点全局重归一（LBM 标准做法）降到 2.2e-16"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "周期测量的两根尺",
+      "items": [
+        "过零周期以采样步为单位（每 50 步采样）",
+        "换算真实步数忘乘 stride，St 虚高 50 倍",
+        "修正后 St=0.2105（阻塞比略抬文献区间上沿）"
+      ]
+    }
+  ]
+}

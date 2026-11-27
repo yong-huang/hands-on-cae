@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "读写器矩阵：四格式写读回环",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "源" },
+    { "label": "写→读回环" },
+    { "label": "对照" },
+    { "label": "判定" }
+  ],
+  "nodes": [
+    { "id": "src", "type": "backend", "label": "源 PolyData", "sublabel": "球面 1442 点 + 双标量", "stage": 0, "row": 1, "width": 150, "tag": "float64 原始" },
+    { "id": "stl_rt", "type": "backend", "label": "STL 回环", "sublabel": "二进制三角面片", "stage": 1, "row": 0, "width": 140, "tag": "无标量" },
+    { "id": "ply_rt", "type": "backend", "label": "PLY 回环", "sublabel": "标量转颜色通道", "stage": 1, "row": 1, "width": 140, "tag": "数值标量丢失" },
+    { "id": "vtp_rt", "type": "backend", "label": "XML 回环 .vtp", "sublabel": "顶点+数值标量", "stage": 1, "row": 2, "width": 140, "tag": "逐位一致" },
+    { "id": "vtk_rt", "type": "backend", "label": "Legacy 回环 .vtk", "sublabel": "关键字段组织", "stage": 1, "row": 3, "width": 140, "tag": "float32 存储" },
+    { "id": "snap", "type": "backend", "label": "快照对照", "sublabel": "四格式点数/坐标/标量", "stage": 2, "row": 1, "width": 170, "tag": "点序可能重排" },
+    { "id": "err", "type": "backend", "label": "错误观察者", "sublabel": "ErrorCode=20002，程序未崩", "stage": 2, "row": 3, "width": 160, "tag": "隔离演示" },
+    { "id": "diag", "type": "backend", "label": "断言与头对比", "sublabel": "5 tests + 结构头输出", "stage": 3, "row": 1, "width": 160, "tag": "5 passed" }
+  ],
+  "flows": [
+    { "id": "src-to-stl", "from": "src", "to": "stl_rt", "label": "三角面", "labelAt": [230, 200] },
+    { "id": "src-to-ply", "from": "src", "to": "ply_rt", "label": "颜色化", "route": "straight", "labelAt": [260, 314] },
+    { "id": "src-to-vtp", "from": "src", "to": "vtp_rt", "label": "顶点+标量", "variant": "emphasis", "labelAt": [250, 225] },
+    { "id": "src-to-vtk", "from": "src", "to": "vtk_rt", "label": "字段文本", "labelAt": [240, 428] },
+    { "id": "stl-to-snap", "from": "stl_rt", "to": "snap", "label": "读回快照" },
+    { "id": "vtp-to-snap", "from": "vtp_rt", "to": "snap", "label": "读回快照（逐位）", "variant": "emphasis", "labelAt": [480, 225] },
+    { "id": "snap-to-diag", "from": "snap", "to": "diag", "label": "断言 ×5", "variant": "emphasis", "route": "straight", "labelAt": [640, 228] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "格式语义即坑位",
+      "items": [
+        "STL 无属性存储：读回必丢标量",
+        "PLY 把 active scalars 写成颜色通道，数值标量不保",
+        "VTP 是唯一标量逐位一致的格式"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "点序与精度",
+      "items": [
+        "STL/PLY/legacy 读回可能重排点序，坐标断言要排序后比",
+        "legacy binary 是 float32 存储，误差 4.9e-07",
+        "VTP 是 float64，坐标与标量零损失"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "错误是事件流不是异常",
+      "items": [
+        "读坏路径不抛异常：错误经 ErrorEvent 与输出窗口分发",
+        "管线错误由 vtkExecutive 发出，要挂全局输出窗口才收全",
+        "ErrorCode 永远置位，是最可靠的错误信号"
+      ]
+    }
+  ]
+}

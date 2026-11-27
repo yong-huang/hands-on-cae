@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "线弹性悬臂梁 von Mises 对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "矢量弱形式" },
+    { "label": "校验路径" },
+    { "label": "判定与云图" }
+  ],
+  "nodes": [
+    { "id": "mat", "type": "backend", "label": "材料与几何", "sublabel": "L/h=10, ν=0 平面应力", "stage": 0, "row": 1, "width": 150, "tag": "EB 假设干净" },
+    { "id": "vec", "type": "backend", "label": "P2 矢量单元", "sublabel": "ElementVector(P2)", "stage": 1, "row": 1, "width": 150, "tag": "抗剪锁死" },
+    { "id": "bc", "type": "backend", "label": "左端固支+端面载荷", "sublabel": "FacetBasis 剪切分布", "stage": 1, "row": 3, "width": 160, "tag": "体积分点取不到端面" },
+    { "id": "sol", "type": "backend", "label": "求解链", "sublabel": "condense+solve", "stage": 2, "row": 0, "width": 140, "tag": "2754 dof" },
+    { "id": "vm", "type": "backend", "label": "应力恢复", "sublabel": "应变张量→von Mises→L2 投影", "stage": 2, "row": 2, "width": 170, "tag": "57.5 vs 理论 60" },
+    { "id": "diag", "type": "backend", "label": "断言与双云图", "sublabel": "4 tests + elastic_clouds", "stage": 3, "row": 1, "width": 150, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "mat-to-vec", "from": "mat", "to": "vec", "label": "D 矩阵", "variant": "emphasis", "route": "straight", "labelAt": [230, 314] },
+    { "id": "vec-to-bc", "from": "vec", "to": "bc", "label": "装配+边界", "labelAt": [315, 342] },
+    { "id": "bc-to-sol", "from": "bc", "to": "sol", "label": "Ku=F" },
+    { "id": "sol-to-vm", "from": "sol", "to": "vm", "label": "uh 场", "variant": "emphasis", "labelAt": [585, 205] },
+    { "id": "vm-to-diag", "from": "vm", "to": "diag", "label": "挠度/反力断言", "variant": "emphasis", "fromSide": "right", "toSide": "bottom", "via": [[745, 385]], "labelAt": [743, 372] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四个 skfem 12 坑",
+      "items": [
+        "sym_grad 返回 2×2 张量（无工程剪应变分量）",
+        "体积分点 x 永远到不了端面——面载荷必须用 FacetBasis",
+        "get_dofs() 默认全边界；固支只该夹左端",
+        "矢量基 plot/draw 会越界，标量量画在标量基上"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "数值对照全过",
+      "items": [
+        "端部挠度 4.0240 vs EB 4.0000，误差 0.60%",
+        "反力合力残差 0.000%（幅值口径断言）",
+        "von Mises 最大 57.5（固定端上下表面，梁理论 60）"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "ν=0 的意义",
+      "items": [
+        "ν=0 消除泊松增刚，EB 对照在数学上干净",
+        "ν=0.3 时薄板平面应力会引入额外刚度偏差",
+        "P2 矢量单元抗剪锁死，粗网格即可达标"
+      ]
+    }
+  ]
+}

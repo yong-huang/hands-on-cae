@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "模态分析对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "装配" },
+    { "label": "特征求解" },
+    { "label": "筛选与对照" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "km", "type": "backend", "label": "K/M 装配", "sublabel": "弹性+一致质量 ρ=1", "stage": 0, "row": 1, "width": 140, "tag": "13200 dof" },
+    { "id": "eig", "type": "backend", "label": "eigsh 位移求逆", "sublabel": "sigma=1e-4 位移模式", "stage": 1, "row": 1, "width": 150, "tag": "Kφ=ω²Mφ" },
+    { "id": "sel", "type": "backend", "label": "弯曲模态筛选", "sublabel": "uy 能量份额 >0.5", "stage": 2, "row": 1, "width": 150, "tag": "排除轴向" },
+    { "id": "eb", "type": "backend", "label": "EB 频率公式", "sublabel": "β²/(2π)·√(EI/ρAL⁴)", "stage": 2, "row": 3, "width": 160, "tag": "0.16%/1.13%/2.61%" },
+    { "id": "diag", "type": "backend", "label": "断言与振型 GIF", "sublabel": "3 tests + modes.gif", "stage": 3, "row": 1, "width": 150, "tag": "3 passed" }
+  ],
+  "flows": [
+    { "id": "km-to-eig", "from": "km", "to": "eig", "label": "K, M", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "eig-to-sel", "from": "eig", "to": "sel", "label": "频率+振型序列", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "eb-to-diag", "from": "eb", "to": "diag", "label": "频率对照" },
+    { "id": "sel-to-diag", "from": "sel", "to": "diag", "label": "频率/正交性断言", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "混进来的轴向模态",
+      "items": [
+        "二维板同时有弯曲与轴向（面内）模态",
+        "一阶轴向 f=(π/2L)√(E/ρ) 与三阶弯曲几乎重合",
+        "按 uy 能量份额 >0.5 自动筛选弯曲模态"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "EB 公式与细长度",
+      "items": [
+        "β² 因子在根号外：f=β²/(2π)·√(EI/ρAL⁴)",
+        "L/h=10 时三阶弯曲误差 9.2%（剪切+翘曲，真实物理）",
+        "L/h=20 后误差 0.16%/1.13%/2.61% 全部 <5%"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "索引三层坑",
+      "items": [
+        "缩减向量用 keep 的局部索引（不是全空间 dof 号）",
+        "振型按列遍历 modes[:, k]，按行会拿到 3 元素向量",
+        "tripcolor 需按点或按单元——P2 dof 值聚成单元均值"
+      ]
+    }
+  ]
+}

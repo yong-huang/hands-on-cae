@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "mini-CAE 端到端流水线",
+    "locale": "zh-CN",
+    "viewBox": [
+      1040,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "参数化几何"
+    },
+    {
+      "label": "网格与求解"
+    },
+    {
+      "label": "后处理与报告"
+    },
+    {
+      "label": "一键验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "yml",
+      "type": "frontend",
+      "label": "demo.yml 配置驱动",
+      "sublabel": "几何/网格/材料/载荷/输出",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "YAML 叠默认值"
+    },
+    {
+      "id": "cad",
+      "type": "backend",
+      "label": "cadquery 参数化实体",
+      "sublabel": "L×H×T 悬臂板 → STEP",
+      "stage": 0,
+      "row": 3,
+      "width": 150,
+      "tag": "P6 链路复用"
+    },
+    {
+      "id": "gmsh",
+      "type": "backend",
+      "label": "gmsh OCC 网格",
+      "sublabel": "导入 STEP·底面 z=0·裁剪节点",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "6536 三角"
+    },
+    {
+      "id": "skfem",
+      "type": "backend",
+      "label": "scikit-fem 弹性求解",
+      "sublabel": "P2 平面应力·左固支右剪切",
+      "stage": 1,
+      "row": 3,
+      "width": 150,
+      "tag": "26882 dofs"
+    },
+    {
+      "id": "pv",
+      "type": "backend",
+      "label": "pyvista 云纹渲染",
+      "sublabel": "位移 warp+von Mises·无头 PNG",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "P21 链路复用"
+    },
+    {
+      "id": "report",
+      "type": "backend",
+      "label": "Markdown 报告",
+      "sublabel": "参数/计时/挠度对照/产物清单",
+      "stage": 2,
+      "row": 3,
+      "width": 150,
+      "tag": "一键生成"
+    },
+    {
+      "id": "verify",
+      "type": "backend",
+      "label": "逐项验收",
+      "sublabel": "产物存在·vs P14 差 0.000%·<60s",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "4 passed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "yml-to-cad",
+      "from": "yml",
+      "to": "cad",
+      "label": "参数",
+      "labelAt": [
+        100,
+        314
+      ]
+    },
+    {
+      "id": "cad-to-gmsh",
+      "from": "cad",
+      "to": "gmsh",
+      "label": "STEP"
+    },
+    {
+      "id": "gmsh-to-skfem",
+      "from": "gmsh",
+      "to": "skfem",
+      "label": "MeshTri",
+      "labelAt": [
+        315,
+        314
+      ]
+    },
+    {
+      "id": "skfem-to-pv",
+      "from": "skfem",
+      "to": "pv",
+      "label": "位移+von Mises",
+      "variant": "emphasis"
+    },
+    {
+      "id": "pv-to-report",
+      "from": "pv",
+      "to": "report",
+      "label": "PNG",
+      "labelAt": [
+        530,
+        314
+      ]
+    },
+    {
+      "id": "report-to-verify",
+      "from": "report",
+      "to": "verify",
+      "label": "清单断言"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "全栈复用的四段流水线",
+      "items": [
+        "P6 cadquery 出 STEP、P9/P11 的 gmsh 网格口径、P14 求解公式、P21 pyvista 渲染",
+        "demo.yml 单文件驱动：改参数即换算例，流水线代码零改动",
+        "全程 0.9 秒（时限 60s）：geometry 0.01 / meshing 0.15 / solving 0.22 / post 0.57"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "STEP 导入的两个暗坑",
+      "items": [
+        "gmsh 对实体所有面布节点（7285）：底面三角只引 4201，须裁剪重编号",
+        "目标面靠包围盒识别（z 上下界皆 0），侧面/顶面按 z 范围排除",
+        "本构映射闭包漏乘弹性阵 D：挠度恰放大 1000×（=E），fint=K·u 锚点一测便知"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "对照口径的设计",
+      "items": [
+        "挠度对照选 P14 独立链路（同参数独立网格）而非解析解：验证的是装配链路",
+        "实测 FEM=4.02405 vs P14=4.02404（相对差 0.000%），EB=4.0（0.60%）",
+        "探针口径与 P14 逐位对齐：右缘 uy 自由度均值"
+      ]
+    }
+  ]
+}

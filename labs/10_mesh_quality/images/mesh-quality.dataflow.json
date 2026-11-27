@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "网格质量评估与光顺对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "光顺" },
+    { "label": "度量与对照" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "src", "type": "backend", "label": "Gmsh 粗网格", "sublabel": "圆柱外流场 0.35 尺寸", "stage": 0, "row": 0, "width": 150, "tag": "质量过高" },
+    { "id": "noise", "type": "backend", "label": "内点扰动 ±0.06", "sublabel": "模拟变形网格", "stage": 0, "row": 2, "width": 150, "tag": "最差角跌到 19°" },
+    { "id": "lap", "type": "backend", "label": "Laplacian 光顺", "sublabel": "邻居质心 + 边界锁定", "stage": 1, "row": 1, "width": 150, "tag": "提升 108%" },
+    { "id": "spring", "type": "backend", "label": "弹簧类比光顺", "sublabel": "边长反比刚度", "stage": 1, "row": 3, "width": 150, "tag": "长宽比 2.26→1.73" },
+    { "id": "metric", "type": "backend", "label": "质量度量", "sublabel": "最小角 + 长宽比", "stage": 2, "row": 1, "width": 140, "tag": "解析可算" },
+    { "id": "diag", "type": "backend", "label": "断言与直方图", "sublabel": "4 tests + quality_report", "stage": 3, "row": 1, "width": 160, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "src-to-noise", "from": "src", "to": "noise", "label": "扰动", "variant": "emphasis", "route": "straight", "labelAt": [230, 314] },
+    { "id": "noise-to-lap", "from": "noise", "to": "lap", "label": "退化网格", "labelAt": [322, 180] },
+    { "id": "noise-to-spring", "from": "noise", "to": "spring", "label": "退化网格" },
+    { "id": "lap-to-metric", "from": "lap", "to": "metric", "label": "光顺后", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "spring-to-metric", "from": "spring", "to": "metric", "label": "光顺后" },
+    { "id": "metric-to-diag", "from": "metric", "to": "diag", "label": "前后对照", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "先退化再恢复",
+      "items": [
+        "Gmsh 自产网格质量过高（最差角 39°），光顺无处提升",
+        "内点加 ±0.06 扰动模拟变形网格（跌到 19°）",
+        "光顺恢复到 39.6°，提升 108.6%——这才是光顺的用武之地"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "边界锁定是底线",
+      "items": [
+        "光顺只动内部节点，边界坐标逐点一致（断言=0）",
+        "锁定用布尔掩码在位移上置零实现",
+        "边界漂移会破坏几何与边界条件"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "两种光顺的分工",
+      "items": [
+        "Laplacian：邻居质心松弛，均匀化最快",
+        "弹簧类比：边长反比刚度，保均匀尺寸",
+        "长宽比 2.26 → 1.73 佐证弹簧路有效"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "dolfinx 生产级 FEM 对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "专用环境" },
+    { "label": "并行求解" },
+    { "label": "对照校验" },
+    { "label": "判定" }
+  ],
+  "nodes": [
+    { "id": "env", "type": "backend", "label": "dolfinx 0.11 环境", "sublabel": "TUNA mamba 安装 osx-arm64", "stage": 0, "row": 1, "width": 140, "tag": "含 PETSc 3.25" },
+    { "id": "glob", "type": "backend", "label": "全局域求解", "sublabel": "COMM_WORLD 11810 dof", "stage": 1, "row": 0, "width": 150, "tag": "mpirun -np 4" },
+    { "id": "self", "type": "backend", "label": "串行对照解", "sublabel": "COMM_SELF 独立域", "stage": 1, "row": 2, "width": 150, "tag": "同网格同精度" },
+    { "id": "l2", "type": "backend", "label": "L2 范数对照", "sublabel": "并行 vs 串行", "stage": 2, "row": 0, "width": 150, "tag": "差 8e-10" },
+    { "id": "eb", "type": "backend", "label": "EB 挠度对照", "sublabel": "右端 uy 均值 allreduce", "stage": 2, "row": 2, "width": 150, "tag": "误差 0.60%" },
+    { "id": "diag", "type": "backend", "label": "断言 ×3", "sublabel": "挠度/L2/XDMF 产物", "stage": 3, "row": 1, "width": 150, "tag": "3 passed" }
+  ],
+  "flows": [
+    { "id": "env-to-glob", "from": "env", "to": "glob", "label": "mpirun -np 4", "variant": "emphasis" },
+    { "id": "env-to-self", "from": "env", "to": "self", "label": "单进程" },
+    { "id": "glob-to-l2", "from": "glob", "to": "l2", "label": "全局 L2", "variant": "emphasis", "route": "straight", "labelAt": [532, 240] },
+    { "id": "self-to-l2", "from": "self", "to": "l2", "label": "串行 L2" },
+    { "id": "self-to-eb", "from": "self", "to": "eb", "label": "端部挠度", "route": "straight", "labelAt": [532, 428] },
+    { "id": "l2-to-diag", "from": "l2", "to": "diag", "label": "断言 ×3", "variant": "emphasis" },
+    { "id": "eb-to-diag", "from": "eb", "to": "diag", "label": "EB 对照" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "探活反转",
+      "items": [
+        "此前 anaconda.org 直连超时被标待探活",
+        "TUNA mamba（libmamba 分片加载）dry-run 秒解",
+        "fenics-dolfinx 0.11.0 osx-arm64 全家桶真实可装"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "并行三个坑",
+      "items": [
+        "OFI 默认 provider 找 bridge105 网卡挂起——FI_PROVIDER=tcp",
+        "域分解后右端 dof 只属于部分 rank：空切片 mean=NaN",
+        "挠度统计改 rank 局部求和 + allreduce"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "对照全过",
+      "items": [
+        "并行/串行 L2 范数差 8.1e-10（阈值 1e-8）",
+        "端部挠度 4.0240 vs EB 4.0000，误差 0.60%",
+        "P2 函数写 XDMF 需插值到 P1，且仅单进程模式"
+      ]
+    }
+  ]
+}

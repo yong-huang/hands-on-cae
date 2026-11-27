@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Gmsh 全流程网格生成对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "几何与场" },
+    { "label": "生成" },
+    { "label": "校验" },
+    { "label": "判定" }
+  ],
+  "nodes": [
+    { "id": "dom", "type": "backend", "label": "圆柱外流场", "sublabel": "矩形挖圆 OCC cut", "stage": 0, "row": 0, "width": 150, "tag": "域 112 k㎡" },
+    { "id": "field", "type": "backend", "label": "MathEval 尺寸场", "sublabel": "近壁 0.02 → 远场 0.15", "stage": 0, "row": 2, "width": 140, "tag": "解析线性" },
+    { "id": "mesh", "type": "backend", "label": "Frontal-Delaunay", "sublabel": "Algorithm 6 生成", "stage": 1, "row": 1, "width": 160, "tag": "28629 三角" },
+    { "id": "o2", "type": "backend", "label": "二阶生成", "sublabel": "ElementOrder=2", "stage": 2, "row": 0, "width": 140, "tag": "79240 节点" },
+    { "id": "dens", "type": "backend", "label": "密度梯度", "sublabel": "贴壁/远场节点密度", "stage": 2, "row": 2, "width": 140, "tag": "29.5" },
+    { "id": "diag", "type": "backend", "label": "断言 ×3", "sublabel": "单元数/密度比/节点数", "stage": 3, "row": 1, "width": 140, "tag": "3 passed" }
+  ],
+  "flows": [
+    { "id": "dom-to-mesh", "from": "dom", "to": "mesh", "label": "OCC 实体" },
+    { "id": "field-to-mesh", "from": "field", "to": "mesh", "label": "背景尺寸场", "variant": "emphasis" },
+    { "id": "mesh-to-o2", "from": "mesh", "to": "o2", "label": "升阶重生成" },
+    { "id": "mesh-to-dens", "from": "mesh", "to": "dens", "label": "节点分布" },
+    { "id": "o2-to-diag", "from": "o2", "to": "diag", "label": "逐数核对" },
+    { "id": "dens-to-diag", "from": "dens", "to": "diag", "label": "密度断言" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "尺寸场生效三步",
+      "items": [
+        "setAsBackgroundMesh 只是第一步",
+        "必须关掉三个默认尺寸源（边界延伸/点/曲率）",
+        "关掉前三角数对场无响应——对照实验抓出"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "BoundaryLayer 字段退化",
+      "items": [
+        "gmsh 4.15 在 OCC 圆柱挖孔域上 BL 只出单层或全失败",
+        "Thickness/参数组合穷举无法救回，按实测替换",
+        "改用 MathEval 解析场，密度梯度可断言（29.5）"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "二阶节点数精确核对",
+      "items": [
+        "二阶节点 = 一阶节点 + 唯一边数 + quad 面心数",
+        "158 个 BL 残留 quad9 各贡献 1 个面心",
+        "81192 逐数精确命中"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "一维杆系 FEM 对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "单元刚度" },
+    { "label": "装配与求解" },
+    { "label": "解析对照" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "bar", "type": "backend", "label": "杆单元 P1", "sublabel": "EA_mid/h 单点积分", "stage": 0, "row": 1, "width": 140, "tag": "2 自由度" },
+    { "id": "beam", "type": "backend", "label": "梁单元 Hermite", "sublabel": "4×4 EI/h³", "stage": 0, "row": 3, "width": 140, "tag": "C1 三次" },
+    { "id": "asm", "type": "backend", "label": "稀疏装配+消行 BC", "sublabel": "COO→CSR + 罚对角", "stage": 1, "row": 1, "width": 150, "tag": "两端节点 4 项" },
+    { "id": "sol", "type": "backend", "label": "求解链", "sublabel": "spsolve 直接法", "stage": 2, "row": 1, "width": 132, "tag": "P1 与梁两路" },
+    { "id": "ref", "type": "backend", "label": "解析真值", "sublabel": "PL³/3EI + 变截面积分", "stage": 2, "row": 3, "width": 150, "tag": "可手写" },
+    { "id": "diag", "type": "backend", "label": "断言与对比图", "sublabel": "4 tests + fem1d_report", "stage": 3, "row": 1, "width": 150, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "bar-to-asm", "from": "bar", "to": "asm", "label": "2×2 Ke", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "beam-to-asm", "from": "beam", "to": "asm", "label": "4×4 Ke" },
+    { "id": "asm-to-sol", "from": "asm", "to": "sol", "label": "Ku=F", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "sol-to-diag", "from": "sol", "to": "diag", "label": "误差序列", "route": "straight", "labelAt": [633, 240] },
+    { "id": "ref-to-diag", "from": "ref", "to": "diag", "label": "解析对照" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "装配 bug 教材",
+      "items": [
+        "每单元对角项 k 要加到两端节点——初版只加给左节点",
+        "末行对角为 0，解整体崩坏（悬臂端位移趋 0）",
+        "一致载荷内点 qh（两侧各半），端点 qh/2"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "两类精确性",
+      "items": [
+        "梁单元对节点点载荷天然精确（挠度恰为三次）：误差 9.6e-14",
+        "1D 常系数 P1 有节点超收敛——收敛实验必须变截面打破",
+        "变截面杆实测收敛阶 1.998，误差每加密一倍精确 ÷4"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "符号约定",
+      "items": [
+        "polyfit(log n, log err) 返回负值 -1.998",
+        "收敛阶取绝对值：err ~ C·n^(-p)",
+        "K~h⁻³ 的梁在 160 单元误差升到 6e-9（条件数）"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Bowyer-Watson Delaunay 对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "增量插入循环" },
+    { "label": "校验与对照" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "pts", "type": "backend", "label": "500 随机点", "sublabel": "uniform [0,10]²", "stage": 0, "row": 1, "width": 140, "tag": "seed 7" },
+    { "id": "inc", "type": "backend", "label": "incircle 判定", "sublabel": "行列式 ≥0 批量化", "stage": 1, "row": 1, "width": 150, "tag": "坏三角筛选" },
+    { "id": "bnd", "type": "backend", "label": "空洞边界", "sublabel": "只出现一次的有向边", "stage": 1, "row": 3, "width": 150, "tag": "方向保持 CCW" },
+    { "id": "ret", "type": "backend", "label": "重三角化", "sublabel": "边界边 + 新点", "stage": 2, "row": 1, "width": 132, "tag": "循环至末点" },
+    { "id": "scipy", "type": "backend", "label": "scipy.Delaunay", "sublabel": "Qhull 对照", "stage": 2, "row": 0, "width": 140, "tag": "集合全等" },
+    { "id": "chk", "type": "backend", "label": "空外接圆自检", "sublabel": "全量向量化", "stage": 2, "row": 3, "width": 150, "tag": "违规 0" },
+    { "id": "diag", "type": "backend", "label": "断言与 GIF", "sublabel": "4 tests + insertion.gif", "stage": 3, "row": 1, "width": 160, "tag": "4 passed" }
+  ],
+  "flows": [
+    { "id": "pts-to-inc", "from": "pts", "to": "inc", "label": "逐点插入", "variant": "emphasis", "route": "straight", "labelAt": [255, 314] },
+    { "id": "inc-to-bnd", "from": "inc", "to": "bnd", "label": "坏三角的边", "labelAt": [315, 342] },
+    { "id": "bnd-to-ret", "from": "bnd", "to": "ret", "label": "边界边重建" },
+    { "id": "ret-to-scipy", "from": "ret", "to": "scipy", "label": "三角化集合" },
+    { "id": "ret-to-chk", "from": "ret", "to": "chk", "label": "网格快照", "labelAt": [530, 314] },
+    { "id": "ret-to-diag", "from": "ret", "to": "diag", "label": "全等断言", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] },
+    { "id": "scipy-to-diag", "from": "scipy", "to": "diag", "label": "对照结果" },
+    { "id": "chk-to-diag", "from": "chk", "to": "diag", "label": "性质自检" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "四层坑逐层修",
+      "items": [
+        "空洞边界用无向边丢方向 → incircle 符号崩坏",
+        "点恰在既有边上被吞 → 含点三角强制判坏",
+        "numpy 2.x 移除 2D np.cross → 手写叉积"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "共圆退化是二义不是错",
+      "items": [
+        "四点共圆时对角线可二选一，剖分不唯一",
+        "seed 42/13/123 对称差 1，seed 7/2024 与 scipy 全等",
+        "两种剖分都通过空外接圆自检——都是合法 Delaunay"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "过程可视化",
+      "items": [
+        "40 帧增量插入 GIF：新点标红、三角网渐密",
+        "空洞逐次重三角化清晰可见",
+        "最终 980 个三角形与 scipy 全等"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1040 620" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase">
+        <title id="archify-diagram-title">投影法方腔流对照实验</title>
+        <desc id="archify-diagram-description">由 Archify 生成的数据流图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Data Stages -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="0" x="16" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="100" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">01 / 交错网格初始化</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="1" x="231" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="315" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">02 / 时间推进循环</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="2" x="446" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="530" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">03 / 压力泊松谱解</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="3" x="661" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="745" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">04 / Ghia 对照与验收</text>
+
+        <!-- Flow paths -->
+        <path data-edge-from="init" data-edge-to="predict" data-edge-label="初始零场" data-edge-key="0" data-edge-id="init-to-predict" data-composition-points="175,271;240,271" d="M 175 271 L 240 271" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="predict" data-edge-to="bc" data-edge-label="扩散含 ghost" data-edge-key="1" data-edge-id="predict-to-bc" data-composition-points="315,300;315,470" d="M 315 300 L 315 470" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="predict" data-edge-to="poisson" data-edge-label="div(u*)" data-edge-key="2" data-edge-id="predict-to-poisson" data-composition-points="390,271;455,271" d="M 390 271 L 455 271" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="poisson" data-edge-to="compat" data-edge-label="谱域校验" data-edge-key="3" data-edge-id="poisson-to-compat" data-composition-points="530,300;530,470" d="M 530 300 L 530 470" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="poisson" data-edge-to="project" data-edge-label="φ" data-edge-key="4" data-edge-id="poisson-to-project" data-composition-points="530,242;530,186" d="M 530 242 L 530 186" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="project" data-edge-to="ghia" data-edge-label="推进至 t=60" data-edge-key="5" data-edge-id="project-to-ghia" data-composition-points="605,157;637.5,157;637.5,271;670,271" d="M 605 157 L 637.5 157 L 637.5 271 L 670 271" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="ghia" data-edge-to="diag" data-edge-label="err_u / err_v" data-edge-key="6" data-edge-id="ghia-to-diag" data-composition-points="745,300;745,356" d="M 745 300 L 745 356" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+
+        <!-- Nodes -->
+        <g id="node-init" data-node-id="init" data-node-label="MAC 交错网格布局" tabindex="0" role="button" aria-label="聚焦MAC 交错网格布局，u(N,N+1)·v(N+1,N) 互为转置, 01 / 交错网格初始化" aria-pressed="false" data-node-kind="backend" data-node-sublabel="u(N,N+1)·v(N+1,N) 互为转置" data-node-tag="65 / 129 两档" data-node-context="01 / 交错网格初始化">
+          <title>MAC 交错网格布局 · u(N,N+1)·v(N+1,N) 互为转置 · 01 / 交错网格初始化 · 65 / 129 两档</title>
+          <rect x="25" y="242" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="25" y="242" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(31 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">MAC 交错网格布局</text>
+          <text data-detail="context" x="100" y="279" class="t-muted" font-size="7" text-anchor="middle">u(N,N+1)·v(N+1,N) 互为转置</text>
+        <text data-detail="fine" x="100" y="289" class="t-backend" font-size="7" text-anchor="middle">65 / 129 两档</text>
+        </g>
+
+        <g id="node-predict" data-node-id="predict" data-node-label="预测步：对流+扩散" tabindex="0" role="button" aria-label="聚焦预测步：对流+扩散，中心差分 + 显式推进, 02 / 时间推进循环" aria-pressed="false" data-node-kind="backend" data-node-sublabel="中心差分 + 显式推进" data-node-tag="dt=0.25h²/ν" data-node-context="02 / 时间推进循环">
+          <title>预测步：对流+扩散 · 中心差分 + 显式推进 · 02 / 时间推进循环 · dt=0.25h²/ν</title>
+          <rect x="240" y="242" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="240" y="242" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(246 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="315" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">预测步：对流+扩散</text>
+          <text data-detail="context" x="315" y="279" class="t-muted" font-size="7" text-anchor="middle">中心差分 + 显式推进</text>
+        <text data-detail="fine" x="315" y="289" class="t-backend" font-size="7" text-anchor="middle">dt=0.25h²/ν</text>
+        </g>
+
+        <g id="node-bc" data-node-id="bc" data-node-label="边界 ghost 行列" tabindex="0" role="button" aria-label="聚焦边界 ghost 行列，盖 ghost=2U−u[N−1]·底镜像, 02 / 时间推进循环" aria-pressed="false" data-node-kind="backend" data-node-sublabel="盖 ghost=2U−u[N−1]·底镜像" data-node-tag="切向驱动无穿透" data-node-context="02 / 时间推进循环">
+          <title>边界 ghost 行列 · 盖 ghost=2U−u[N−1]·底镜像 · 02 / 时间推进循环 · 切向驱动无穿透</title>
+          <rect x="240" y="470" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="240" y="470" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(246 476) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="315" y="491" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">边界 ghost 行列</text>
+          <text data-detail="context" x="315" y="507" class="t-muted" font-size="7" text-anchor="middle">盖 ghost=2U−u[N−1]·底镜像</text>
+        <text data-detail="fine" x="315" y="517" class="t-backend" font-size="7" text-anchor="middle">切向驱动无穿透</text>
+        </g>
+
+        <g id="node-poisson" data-node-id="poisson" data-node-label="压力泊松 DCT-II 谱解" tabindex="0" role="button" aria-label="聚焦压力泊松 DCT-II 谱解，镜像 Neumann 阵精确对角化, 03 / 压力泊松谱解" aria-pressed="false" data-node-kind="backend" data-node-sublabel="镜像 Neumann 阵精确对角化" data-node-tag="免迭代·无奇异" data-node-context="03 / 压力泊松谱解">
+          <title>压力泊松 DCT-II 谱解 · 镜像 Neumann 阵精确对角化 · 03 / 压力泊松谱解 · 免迭代·无奇异</title>
+          <rect x="455" y="242" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="455" y="242" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(461 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="530" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">压力泊松 DCT-II 谱解</text>
+          <text data-detail="context" x="530" y="279" class="t-muted" font-size="7" text-anchor="middle">镜像 Neumann 阵精确对角化</text>
+        <text data-detail="fine" x="530" y="289" class="t-backend" font-size="7" text-anchor="middle">免迭代·无奇异</text>
+        </g>
+
+        <g id="node-compat" data-node-id="compat" data-node-label="相容性守卫" tabindex="0" role="button" aria-label="聚焦相容性守卫，Σdiv=0 无穿透自动满足, 03 / 压力泊松谱解" aria-pressed="false" data-node-kind="backend" data-node-sublabel="Σdiv=0 无穿透自动满足" data-node-tag="纯 Neumann 防护" data-node-context="03 / 压力泊松谱解">
+          <title>相容性守卫 · Σdiv=0 无穿透自动满足 · 03 / 压力泊松谱解 · 纯 Neumann 防护</title>
+          <rect x="455" y="470" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="455" y="470" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(461 476) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="530" y="491" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">相容性守卫</text>
+          <text data-detail="context" x="530" y="507" class="t-muted" font-size="7" text-anchor="middle">Σdiv=0 无穿透自动满足</text>
+        <text data-detail="fine" x="530" y="517" class="t-backend" font-size="7" text-anchor="middle">纯 Neumann 防护</text>
+        </g>
+
+        <g id="node-project" data-node-id="project" data-node-label="投影步 u−=∇φ" tabindex="0" role="button" aria-label="聚焦投影步 u−=∇φ，面上速度取相邻 cell φ 差, 03 / 压力泊松谱解" aria-pressed="false" data-node-kind="backend" data-node-sublabel="面上速度取相邻 cell φ 差" data-node-tag="散度→1e-14" data-node-context="03 / 压力泊松谱解">
+          <title>投影步 u−=∇φ · 面上速度取相邻 cell φ 差 · 03 / 压力泊松谱解 · 散度→1e-14</title>
+          <rect x="455" y="128" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="455" y="128" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(461 134) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="530" y="149" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">投影步 u−=∇φ</text>
+          <text data-detail="context" x="530" y="165" class="t-muted" font-size="7" text-anchor="middle">面上速度取相邻 cell φ 差</text>
+        <text data-detail="fine" x="530" y="175" class="t-backend" font-size="7" text-anchor="middle">散度→1e-14</text>
+        </g>
+
+        <g id="node-ghia" data-node-id="ghia" data-node-label="Ghia 1982 中心线对照" tabindex="0" role="button" aria-label="聚焦Ghia 1982 中心线对照，u 切 x=0.5 竖线·v 切 y=0.5 横线, 04 / Ghia 对照与验收" aria-pressed="false" data-node-kind="backend" data-node-sublabel="u 切 x=0.5 竖线·v 切 y=0.5 横线" data-node-tag="误差 2.6% / 0.6%" data-node-context="04 / Ghia 对照与验收">
+          <title>Ghia 1982 中心线对照 · u 切 x=0.5 竖线·v 切 y=0.5 横线 · 04 / Ghia 对照与验收 · 误差 2.6% / 0.6%</title>
+          <rect x="670" y="242" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="670" y="242" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(676 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="745" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">Ghia 1982 中心线对照</text>
+          <text data-detail="context" x="745" y="279" class="t-muted" font-size="7" text-anchor="middle">u 切 x=0.5 竖线·v 切 y=0.5 横线</text>
+        <text data-detail="fine" x="745" y="289" class="t-backend" font-size="7" text-anchor="middle">误差 2.6% / 0.6%</text>
+        </g>
+
+        <g id="node-diag" data-node-id="diag" data-node-label="pytest 验收与出图" tabindex="0" role="button" aria-label="聚焦pytest 验收与出图，两档误差+散度断言, 04 / Ghia 对照与验收" aria-pressed="false" data-node-kind="backend" data-node-sublabel="两档误差+散度断言" data-node-tag="3 passed" data-node-context="04 / Ghia 对照与验收">
+          <title>pytest 验收与出图 · 两档误差+散度断言 · 04 / Ghia 对照与验收 · 3 passed</title>
+          <rect x="670" y="356" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="670" y="356" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(676 362) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="745" y="377" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">pytest 验收与出图</text>
+          <text data-detail="context" x="745" y="393" class="t-muted" font-size="7" text-anchor="middle">两档误差+散度断言</text>
+        <text data-detail="fine" x="745" y="403" class="t-backend" font-size="7" text-anchor="middle">3 passed</text>
+        </g>
+
+        <!-- Flow labels -->
+        <g data-detail="context" data-edge-from="init" data-edge-to="predict" data-edge-label="初始零场" data-edge-key="0" data-edge-id="init-to-predict">
+          <rect x="181.9" y="250" width="51.2" height="16" rx="4" class="c-mask"/>
+          <text x="207.5" y="261" class="t-backend" font-size="8" text-anchor="middle">初始零场</text>
+        </g>
+        <g data-detail="context" data-edge-from="predict" data-edge-to="bc" data-edge-label="扩散含 ghost" data-edge-key="1" data-edge-id="predict-to-bc">
+          <rect x="279.6" y="303" width="70.8" height="16" rx="4" class="c-mask"/>
+          <text x="315" y="314" class="t-muted" font-size="8" text-anchor="middle">扩散含 ghost</text>
+        </g>
+        <g data-detail="context" data-edge-from="predict" data-edge-to="poisson" data-edge-label="div(u*)" data-edge-key="2" data-edge-id="predict-to-poisson">
+          <rect x="399.35" y="250" width="46.3" height="16" rx="4" class="c-mask"/>
+          <text x="422.5" y="261" class="t-muted" font-size="8" text-anchor="middle">div(u*)</text>
+        </g>
+        <g data-detail="context" data-edge-from="poisson" data-edge-to="compat" data-edge-label="谱域校验" data-edge-key="3" data-edge-id="poisson-to-compat">
+          <rect x="504.4" y="303" width="51.2" height="16" rx="4" class="c-mask"/>
+          <text x="530" y="314" class="t-muted" font-size="8" text-anchor="middle">谱域校验</text>
+        </g>
+        <g data-detail="context" data-edge-from="poisson" data-edge-to="project" data-edge-label="φ" data-edge-key="4" data-edge-id="poisson-to-project">
+          <rect x="513" y="221" width="34" height="16" rx="4" class="c-mask"/>
+          <text x="530" y="232" class="t-backend" font-size="8" text-anchor="middle">φ</text>
+        </g>
+        <g data-detail="context" data-edge-from="project" data-edge-to="ghia" data-edge-label="推进至 t=60" data-edge-key="5" data-edge-id="project-to-ghia">
+          <rect x="604.55" y="193" width="65.9" height="16" rx="4" class="c-mask"/>
+          <text x="637.5" y="204" class="t-muted" font-size="8" text-anchor="middle">推进至 t=60</text>
+        </g>
+        <g data-detail="context" data-edge-from="ghia" data-edge-to="diag" data-edge-label="err_u / err_v" data-edge-key="6" data-edge-id="ghia-to-diag">
+          <rect x="707.15" y="303" width="75.7" height="16" rx="4" class="c-mask"/>
+          <text x="745" y="314" class="t-muted" font-size="8" text-anchor="middle">err_u / err_v</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="40" y="564" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="584" data-legend-width="83">
+            <path d="M 40 581 L 74 581" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+            <text x="83" y="584" class="t-muted" font-size="10" font-weight="500">主要数据</text>
+          </g>
+          <g data-legend-semantic-kind="default" data-legend-x="145" data-legend-baseline="584" data-legend-width="73">
+            <path d="M 145 581 L 179 581" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="188" y="584" class="t-muted" font-size="10" font-weight="500">数据流</text>
+          </g>
+        </g>
+      </svg>

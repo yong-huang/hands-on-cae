@@ -1,0 +1,18 @@
+# 统一环境依赖清单（cae conda 环境，Python 3.12，Apple Silicon macOS）
+# 安装：conda activate cae && pip install -r requirements.txt（已配清华 pip 镜像）
+# 例外：项目 17 dolfinx 无法用 pip 安装（macOS 无 wheel），见 labs/17_dolfinx_parallel/README.md
+numpy
+scipy
+matplotlib
+pytest
+pillow
+gmsh
+meshio
+h5py
+trimesh
+manifold3d
+rtree
+cadquery
+scikit-fem
+pyvista
+pyyaml

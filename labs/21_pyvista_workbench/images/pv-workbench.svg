@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1040 620" role="img" lang="zh-CN" aria-labelledby="archify-diagram-title archify-diagram-description" data-preset="classic" data-quality-profile="showcase">
+        <title id="archify-diagram-title">PyVista 后处理工作台</title>
+        <desc id="archify-diagram-description">由 Archify 生成的数据流图。</desc>
+        <!-- Definitions -->
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-default" />
+          </marker>
+          <marker id="arrowhead-emphasis" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-emphasis" />
+          </marker>
+          <marker id="arrowhead-security" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-security" />
+          </marker>
+          <marker id="arrowhead-dashed" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" class="m-dashed" />
+          </marker>
+          <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+            <path d="M 40 0 L 0 0 0 40" class="c-grid" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+
+        <!-- Background Grid -->
+        <rect width="100%" height="100%" fill="url(#grid)" />
+
+        <!-- Data Stages -->
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="0" x="16" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="100" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">01 / 求解器场导出</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="1" x="231" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="315" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">02 / 网格装配</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="2" x="446" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="530" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">03 / 三维渲染</text>
+
+        <rect data-graph-role="structural-frame" data-composition-frame-kind="stage" data-composition-frame-id="3" x="661" y="46" width="168" height="500" rx="10" class="c-lane" stroke-width="1"/>
+        <text x="745" y="68" class="t-dim" font-size="9" font-weight="600" text-anchor="middle">04 / 产物验收</text>
+
+        <!-- Flow paths -->
+        <path data-edge-from="solve" data-edge-to="export" data-edge-label="场数组" data-edge-key="0" data-edge-id="solve-to-export" data-composition-points="100,300;100,470" d="M 100 300 L 100 470" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="export" data-edge-to="grid" data-edge-label="VTU/VTS" data-edge-key="1" data-edge-id="export-to-grid" data-composition-points="175,499;207.5,499;207.5,271;240,271" d="M 175 499 L 207.5 499 L 207.5 271 L 240 271" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="grid" data-edge-to="render" data-edge-label="网格+场" data-edge-key="2" data-edge-id="grid-to-render" data-composition-points="390,271;455,271" d="M 390 271 L 455 271" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+        <path data-edge-from="render" data-edge-to="check" data-edge-label="5 PNG" data-edge-key="3" data-edge-id="render-to-check" data-composition-points="605,271;637.5,271;637.5,385;670,385" d="M 605 271 L 637.5 271 L 637.5 385 L 670 385" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+
+        <!-- Nodes -->
+        <g id="node-solve" data-node-id="solve" data-node-label="三源求解器复用" tabindex="0" role="button" aria-label="聚焦三源求解器复用，P13 泊松·P14 梁·P20 方腔, 01 / 求解器场导出" aria-pressed="false" data-node-kind="backend" data-node-sublabel="P13 泊松·P14 梁·P20 方腔" data-node-tag="import 即插即用" data-node-context="01 / 求解器场导出">
+          <title>三源求解器复用 · P13 泊松·P14 梁·P20 方腔 · 01 / 求解器场导出 · import 即插即用</title>
+          <rect x="25" y="242" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="25" y="242" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(31 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">三源求解器复用</text>
+          <text data-detail="context" x="100" y="279" class="t-muted" font-size="7" text-anchor="middle">P13 泊松·P14 梁·P20 方腔</text>
+        <text data-detail="fine" x="100" y="289" class="t-backend" font-size="7" text-anchor="middle">import 即插即用</text>
+        </g>
+
+        <g id="node-export" data-node-id="export" data-node-label="场数据落盘" tabindex="0" role="button" aria-label="聚焦场数据落盘，poisson.vtu·beam.vtu·cavity.vts, 01 / 求解器场导出" aria-pressed="false" data-node-kind="backend" data-node-sublabel="poisson.vtu·beam.vtu·cavity.vts" data-node-tag="确定性重跑" data-node-context="01 / 求解器场导出">
+          <title>场数据落盘 · poisson.vtu·beam.vtu·cavity.vts · 01 / 求解器场导出 · 确定性重跑</title>
+          <rect x="25" y="470" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="25" y="470" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(31 476) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="100" y="491" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">场数据落盘</text>
+          <text data-detail="context" x="100" y="507" class="t-muted" font-size="7" text-anchor="middle">poisson.vtu·beam.vtu·cavity.vts</text>
+        <text data-detail="fine" x="100" y="517" class="t-backend" font-size="7" text-anchor="middle">确定性重跑</text>
+        </g>
+
+        <g id="node-grid" data-node-id="grid" data-node-label="pyvista 网格装配" tabindex="0" role="button" aria-label="聚焦pyvista 网格装配，skfem→PV 三角网格·挤出薄板, 02 / 网格装配" aria-pressed="false" data-node-kind="backend" data-node-sublabel="skfem→PV 三角网格·挤出薄板" data-node-tag="顶点 dof 提取" data-node-context="02 / 网格装配">
+          <title>pyvista 网格装配 · skfem→PV 三角网格·挤出薄板 · 02 / 网格装配 · 顶点 dof 提取</title>
+          <rect x="240" y="242" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="240" y="242" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(246 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="315" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">pyvista 网格装配</text>
+          <text data-detail="context" x="315" y="279" class="t-muted" font-size="7" text-anchor="middle">skfem→PV 三角网格·挤出薄板</text>
+        <text data-detail="fine" x="315" y="289" class="t-backend" font-size="7" text-anchor="middle">顶点 dof 提取</text>
+        </g>
+
+        <g id="node-render" data-node-id="render" data-node-label="五类渲染封装" tabindex="0" role="button" aria-label="聚焦五类渲染封装，云图/云纹/切片/等值面/流线, 03 / 三维渲染" aria-pressed="false" data-node-kind="backend" data-node-sublabel="云图/云纹/切片/等值面/流线" data-node-tag="OFF_SCREEN 无头" data-node-context="03 / 三维渲染">
+          <title>五类渲染封装 · 云图/云纹/切片/等值面/流线 · 03 / 三维渲染 · OFF_SCREEN 无头</title>
+          <rect x="455" y="242" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="455" y="242" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(461 248) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="530" y="263" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">五类渲染封装</text>
+          <text data-detail="context" x="530" y="279" class="t-muted" font-size="7" text-anchor="middle">云图/云纹/切片/等值面/流线</text>
+        <text data-detail="fine" x="530" y="289" class="t-backend" font-size="7" text-anchor="middle">OFF_SCREEN 无头</text>
+        </g>
+
+        <g id="node-check" data-node-id="check" data-node-label="pytest 验收" tabindex="0" role="button" aria-label="聚焦pytest 验收，PNG&gt;10KB·三类 API 计数, 04 / 产物验收" aria-pressed="false" data-node-kind="backend" data-node-sublabel="PNG&gt;10KB·三类 API 计数" data-node-tag="3 passed" data-node-context="04 / 产物验收">
+          <title>pytest 验收 · PNG&gt;10KB·三类 API 计数 · 04 / 产物验收 · 3 passed</title>
+          <rect x="670" y="356" width="150" height="58" rx="6" class="c-mask"/>
+          <rect x="670" y="356" width="150" height="58" rx="6" class="c-backend" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(676 362) scale(0.6875)">
+            <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
+          </g>
+          <text data-node-label="" data-detail-anchor="" x="745" y="377" class="t-primary" font-size="10" font-weight="600" text-anchor="middle">pytest 验收</text>
+          <text data-detail="context" x="745" y="393" class="t-muted" font-size="7" text-anchor="middle">PNG&gt;10KB·三类 API 计数</text>
+        <text data-detail="fine" x="745" y="403" class="t-backend" font-size="7" text-anchor="middle">3 passed</text>
+        </g>
+
+        <!-- Flow labels -->
+        <g data-detail="context" data-edge-from="solve" data-edge-to="export" data-edge-label="场数组" data-edge-key="0" data-edge-id="solve-to-export">
+          <rect x="79.3" y="303" width="41.4" height="16" rx="4" class="c-mask"/>
+          <text x="100" y="314" class="t-muted" font-size="8" text-anchor="middle">场数组</text>
+        </g>
+        <g data-detail="context" data-edge-from="export" data-edge-to="grid" data-edge-label="VTU/VTS" data-edge-key="1" data-edge-id="export-to-grid">
+          <rect x="184.35" y="364" width="46.3" height="16" rx="4" class="c-mask"/>
+          <text x="207.5" y="375" class="t-muted" font-size="8" text-anchor="middle">VTU/VTS</text>
+        </g>
+        <g data-detail="context" data-edge-from="grid" data-edge-to="render" data-edge-label="网格+场" data-edge-key="2" data-edge-id="grid-to-render">
+          <rect x="399.35" y="250" width="46.3" height="16" rx="4" class="c-mask"/>
+          <text x="422.5" y="261" class="t-backend" font-size="8" text-anchor="middle">网格+场</text>
+        </g>
+        <g data-detail="context" data-edge-from="render" data-edge-to="check" data-edge-label="5 PNG" data-edge-key="3" data-edge-id="render-to-check">
+          <rect x="619.25" y="307" width="36.5" height="16" rx="4" class="c-mask"/>
+          <text x="637.5" y="318" class="t-muted" font-size="8" text-anchor="middle">5 PNG</text>
+        </g>
+
+        <!-- Legend -->
+        <g data-legend="">
+          <text x="40" y="564" class="t-primary" font-size="12" font-weight="650">图例</text>
+          <g data-legend-semantic-kind="emphasis" data-legend-x="40" data-legend-baseline="584" data-legend-width="83">
+            <path d="M 40 581 L 74 581" class="a-emphasis" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
+            <text x="83" y="584" class="t-muted" font-size="10" font-weight="500">主要数据</text>
+          </g>
+          <g data-legend-semantic-kind="default" data-legend-x="145" data-legend-baseline="584" data-legend-width="73">
+            <path d="M 145 581 L 179 581" class="a-default" stroke-width="1.4" marker-end="url(#arrowhead)"/>
+            <text x="188" y="584" class="t-muted" font-size="10" font-weight="500">数据流</text>
+          </g>
+        </g>
+      </svg>

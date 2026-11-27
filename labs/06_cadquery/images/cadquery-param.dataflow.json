@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "CadQuery 参数化建模对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "输入" },
+    { "label": "造型与解析" },
+    { "label": "校验路径" },
+    { "label": "判定" }
+  ],
+  "nodes": [
+    { "id": "params", "type": "backend", "label": "参数组 ×3", "sublabel": "od/t/bolt_d/chamfer", "stage": 0, "row": 1, "width": 140, "tag": "dataclass" },
+    { "id": "geo", "type": "backend", "label": "实体构造", "sublabel": "盘+轮毂+孔+倒角", "stage": 1, "row": 1, "width": 150, "tag": "OCCT 布尔" },
+    { "id": "ana", "type": "backend", "label": "解析公式", "sublabel": "盘+轮毂-孔-Pappus", "stage": 1, "row": 2, "width": 150, "tag": "倒角可解析" },
+    { "id": "vol", "type": "backend", "label": "体积对照", "sublabel": "shape.Volume()", "stage": 2, "row": 2, "width": 132, "tag": "0.0000%" },
+    { "id": "step", "type": "backend", "label": "STEP 回环", "sublabel": "导出→重读", "stage": 2, "row": 1, "width": 132, "tag": "1e-15" },
+    { "id": "react", "type": "backend", "label": "参数响应", "sublabel": "改 3 参数重跑", "stage": 2, "row": 3, "width": 132, "tag": "单调正确" },
+    { "id": "diag", "type": "backend", "label": "断言 ×7", "sublabel": "体积/回环/响应", "stage": 3, "row": 1, "width": 132, "tag": "7 passed" }
+  ],
+  "flows": [
+    { "id": "params-to-geo", "from": "params", "to": "geo", "label": "实例化", "variant": "emphasis", "route": "straight", "labelAt": [260, 314] },
+    { "id": "params-to-ana", "from": "params", "to": "ana", "label": "尺寸输入" },
+    { "id": "geo-to-vol", "from": "geo", "to": "vol", "label": "求体积", "fromSide": "bottom", "toSide": "top", "via": [[315, 342], [530, 342]], "labelAt": [420, 330] },
+    { "id": "ana-to-vol", "from": "ana", "to": "vol", "label": "解析值", "route": "straight", "labelAt": [260, 428] },
+    { "id": "geo-to-step", "from": "geo", "to": "step", "label": "STEP", "variant": "emphasis", "route": "straight", "labelAt": [427, 255] },
+    { "id": "ana-to-react", "from": "ana", "to": "react", "label": "对照真值", "fromSide": "bottom", "toSide": "top", "via": [[315, 442], [530, 442]], "labelAt": [420, 430] },
+    { "id": "vol-to-diag", "from": "vol", "to": "diag", "label": "误差<1%", "labelAt": [690, 225] },
+    { "id": "step-to-diag", "from": "step", "to": "diag", "label": "1e-15", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] },
+    { "id": "react-to-diag", "from": "react", "to": "diag", "label": "响应断言", "labelAt": [690, 428] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Pappus 倒角修正",
+      "items": [
+        "45° 倒角截去的旋转楔形用 Pappus 定理精确解析",
+        "ΔV = 2π·(R - c/3)·(c²/2)",
+        "三组参数体积对照解析全部误差 0.0000%"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "造型 API 两个坑",
+      "items": [
+        "edges('|Z') 选到圆柱接缝竖直边，无法倒角",
+        "外缘倒角应选底面外缘圆边 edges('<Z')",
+        "cutThruAll 需要实体在父链上，孔操作要挂到 faces('<Z') 工作平面"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "STEP 回环精度",
+      "items": [
+        "STEP 是 BRep 精确格式，重读体积相对差 1e-15",
+        "对比网格 STL 的离散化误差（项目 5 为 0.216%）",
+        "参数化响应单调正确：外径↑体积↑、孔径↑体积↓"
+      ]
+    }
+  ]
+}

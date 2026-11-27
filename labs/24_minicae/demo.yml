@@ -1,0 +1,20 @@
+# mini-CAE 演示配置：参数化悬臂板（与 P14 弹性梁同域同载荷）
+project: cantilever_demo
+
+geometry:
+  length: 10.0        # L
+  height: 1.0         # H
+  thickness: 0.1      # 仅进入 CAD 实体，FEM 用单位深平面应力
+
+mesh:
+  size: 0.06          # gmsh 特征尺寸
+
+material:
+  E: 1000.0
+  nu: 0.0             # ν=0：平面应力退化为 EB 假设（P14 同参数）
+
+load:
+  P: 1.0              # 右缘均布剪切合力（P14 同载荷）
+
+outputs:
+  dir: output

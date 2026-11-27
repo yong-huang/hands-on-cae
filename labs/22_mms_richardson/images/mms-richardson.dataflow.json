@@ -1,0 +1,179 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "MMS 收敛验证与 Richardson 外推",
+    "locale": "zh-CN",
+    "viewBox": [
+      1040,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "制造解与求解"
+    },
+    {
+      "label": "误差度量"
+    },
+    {
+      "label": "拟合与外推"
+    },
+    {
+      "label": "GCI 报告与验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mms",
+      "type": "backend",
+      "label": "制造解 MMS",
+      "sublabel": "u=sin(πx)sin(πy)·f=-∇²u",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "边界自然为零"
+    },
+    {
+      "id": "solve",
+      "type": "backend",
+      "label": "三网格 skfem P1",
+      "sublabel": "复用 P13：16²/32²/64² 均匀加密",
+      "stage": 0,
+      "row": 3,
+      "width": 150,
+      "tag": "r=2"
+    },
+    {
+      "id": "err",
+      "type": "backend",
+      "label": "双误差度量",
+      "sublabel": "L2 全域 + 中心探针 u(0.5,0.5)",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "5.2e-3→3.3e-4"
+    },
+    {
+      "id": "fit",
+      "type": "backend",
+      "label": "log-log 收敛拟合",
+      "sublabel": "斜率 1.996 ∈ [1.8, 2.2]",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "P1 理论阶 2"
+    },
+    {
+      "id": "rich",
+      "type": "backend",
+      "label": "Richardson 外推",
+      "sublabel": "差分比反解 p·外推至 h→0",
+      "stage": 2,
+      "row": 3,
+      "width": 150,
+      "tag": "误差 0.00006%"
+    },
+    {
+      "id": "gci",
+      "type": "backend",
+      "label": "GCI 报告表",
+      "sublabel": "Fs=1.25·GCI=Fs·ε/(r^p-1)",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "0.10%→0.03%"
+    },
+    {
+      "id": "diag",
+      "type": "backend",
+      "label": "pytest 验收",
+      "sublabel": "斜率/外推/GCI 单调/产物 4 断言",
+      "stage": 3,
+      "row": 2,
+      "width": 150,
+      "tag": "4 passed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "mms-to-solve",
+      "from": "mms",
+      "to": "solve",
+      "label": "右端 f",
+      "labelAt": [
+        315,
+        314
+      ]
+    },
+    {
+      "id": "solve-to-err",
+      "from": "solve",
+      "to": "err",
+      "label": "解场"
+    },
+    {
+      "id": "err-to-fit",
+      "from": "err",
+      "to": "fit",
+      "label": "(h, L2)"
+    },
+    {
+      "id": "err-to-rich",
+      "from": "err",
+      "to": "rich",
+      "label": "探针三点",
+      "labelAt": [
+        530,
+        314
+      ]
+    },
+    {
+      "id": "fit-to-gci",
+      "from": "fit",
+      "to": "gci",
+      "label": "阶 p"
+    },
+    {
+      "id": "gci-to-diag",
+      "from": "gci",
+      "to": "diag",
+      "label": "单调性断言",
+      "variant": "emphasis",
+      "labelAt": [
+        745,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "MMS 的自证结构",
+      "items": [
+        "制造解先选 u 再倒推 f=-∇²u：精确解已知，验证的是离散与求解",
+        "u=sin(πx)sin(πy) 在边界自然为零，Dirichlet 条件零成本",
+        "复用 P13 求解入口：验证装置与被验证对象解耦"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Richardson 外推要点",
+      "items": [
+        "三点差分比反解观测阶 p=ln((u₁-u₂)/(u₂-u₃))/ln(r)，不必预设理论阶",
+        "外推极限 φ_ext=u₃+(u₃-u₂)/(r^p-1)：实测 1.00000062 vs 解析 1.0",
+        "前提：解在渐近收敛区间（单调差分比≈r^p 是健康信号）"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "GCI 工程含义",
+      "items": [
+        "GCI_fine=Fs·|u_coarse-u_fine|/((r^p-1)|u_fine|)，Fs=1.25 是 Roache 安全因子",
+        "实测 0.1005%→0.0252%：每加密一档误差带缩 4 倍（r^p=4）",
+        "报告须附 p 与 r：脱离阶数的 GCI 百分比没有意义"
+      ]
+    }
+  ]
+}

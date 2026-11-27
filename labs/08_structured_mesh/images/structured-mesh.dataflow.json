@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "结构网格与坐标变换对照实验",
+    "locale": "zh-CN",
+    "viewBox": [1040, 620],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    { "label": "边界定义" },
+    { "label": "网格生成" },
+    { "label": "合法性校验" },
+    { "label": "判定与出图" }
+  ],
+  "nodes": [
+    { "id": "bounds", "type": "backend", "label": "内外边界", "sublabel": "圆环双圆 / NACA+远场圆", "stage": 0, "row": 1, "width": 140, "tag": "解析可写" },
+    { "id": "naca", "type": "backend", "label": "NACA 2412 公式", "sublabel": "厚度+弯度+cosine 加密", "stage": 0, "row": 3, "width": 150, "tag": "物面真值" },
+    { "id": "tfi", "type": "backend", "label": "径向 TFI", "sublabel": "线性放缩插值", "stage": 1, "row": 1, "width": 140, "tag": "凸组合保界" },
+    { "id": "ogrid", "type": "backend", "label": "O 型网格", "sublabel": "等弧长重采样+TFI", "stage": 1, "row": 3, "width": 140, "tag": "物面不动" },
+    { "id": "detj", "type": "backend", "label": "Jacobian 诊断", "sublabel": "双线性中心解析 det", "stage": 2, "row": 1, "width": 150, "tag": "全正=合法" },
+    { "id": "diag", "type": "backend", "label": "断言与诊断图", "sublabel": "5 tests + mesh_family.png", "stage": 3, "row": 1, "width": 160, "tag": "5 passed" }
+  ],
+  "flows": [
+    { "id": "bounds-to-tfi", "from": "bounds", "to": "tfi", "label": "圆环双圆", "variant": "emphasis", "route": "straight", "labelAt": [300, 314] },
+    { "id": "bounds-to-ogrid", "from": "bounds", "to": "ogrid", "label": "远场圆" },
+    { "id": "naca-to-ogrid", "from": "naca", "to": "ogrid", "label": "物面坐标", "route": "straight", "labelAt": [300, 542] },
+    { "id": "tfi-to-detj", "from": "tfi", "to": "detj", "label": "结构网格", "variant": "emphasis", "route": "straight", "labelAt": [532, 314] },
+    { "id": "ogrid-to-detj", "from": "ogrid", "to": "detj", "label": "O 网格" },
+    { "id": "detj-to-diag", "from": "detj", "to": "diag", "label": "全正断言", "variant": "emphasis", "route": "straight", "labelAt": [700, 314] }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "轴序是第一坑",
+      "items": [
+        "tfi_radial 输出 axis0=径向层、axis1=周向点",
+        " Jacobian 沿不闭合的径向 wrap 出负值",
+        "修正后 det 全正：min 0.0082、max 0.0239"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "绕向与行列式",
+      "items": [
+        "周向 CCW × 径向向外 = 左手系，det 全负",
+        "按 (径向, 周向) 顺序取行列式得正",
+        "全负且幅值=面积是绕向错的信号"
+      ]
+    },
+    {
+      "dot": "orange",
+      "title": "NACA 公式即真值",
+      "items": [
+        "cosine 加密让前后缘节点致密",
+        "等弧长重采样后物面坐标误差 0.00e+00",
+        "尾缘闭合系数 -0.1036 是现代写法"
+      ]
+    }
+  ]
+}

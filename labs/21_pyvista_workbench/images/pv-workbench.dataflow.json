@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "PyVista 后处理工作台",
+    "locale": "zh-CN",
+    "viewBox": [
+      1040,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "求解器场导出"
+    },
+    {
+      "label": "网格装配"
+    },
+    {
+      "label": "三维渲染"
+    },
+    {
+      "label": "产物验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "solve",
+      "type": "backend",
+      "label": "三源求解器复用",
+      "sublabel": "P13 泊松·P14 梁·P20 方腔",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "import 即插即用"
+    },
+    {
+      "id": "export",
+      "type": "backend",
+      "label": "场数据落盘",
+      "sublabel": "poisson.vtu·beam.vtu·cavity.vts",
+      "stage": 0,
+      "row": 3,
+      "width": 150,
+      "tag": "确定性重跑"
+    },
+    {
+      "id": "grid",
+      "type": "backend",
+      "label": "pyvista 网格装配",
+      "sublabel": "skfem→PV 三角网格·挤出薄板",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "顶点 dof 提取"
+    },
+    {
+      "id": "render",
+      "type": "backend",
+      "label": "五类渲染封装",
+      "sublabel": "云图/云纹/切片/等值面/流线",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "OFF_SCREEN 无头"
+    },
+    {
+      "id": "check",
+      "type": "backend",
+      "label": "pytest 验收",
+      "sublabel": "PNG>10KB·三类 API 计数",
+      "stage": 3,
+      "row": 2,
+      "width": 150,
+      "tag": "3 passed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "solve-to-export",
+      "from": "solve",
+      "to": "export",
+      "label": "场数组",
+      "labelAt": [
+        100,
+        314
+      ]
+    },
+    {
+      "id": "export-to-grid",
+      "from": "export",
+      "to": "grid",
+      "label": "VTU/VTS"
+    },
+    {
+      "id": "grid-to-render",
+      "from": "grid",
+      "to": "render",
+      "label": "网格+场",
+      "variant": "emphasis"
+    },
+    {
+      "id": "render-to-check",
+      "from": "render",
+      "to": "check",
+      "label": "5 PNG"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "P2 单元与渲染分辨率",
+      "items": [
+        "P2 自由度在边上：顶点值取 nodal_dofs（split_indices 是全 dof 表）",
+        "von Mises 原版投影到 P2（3025），工作台重投影到 P1 顶点（793）",
+        "warp/glyph 要求 3 分量矢量：2D 位移补零 z 分量"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "StructuredGrid 数据序",
+      "items": [
+        "VTK 结构网格点序 x 最快：meshgrid('ij') 的场要 ravel(order='F')",
+        "C 序默认展开使场相对几何镜像错位（速度上限 0.27 暴露）",
+        "StructuredGrid 只能存 .vts，.vtu 留给非结构网格"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "无头渲染与 API 面变化",
+      "items": [
+        "pv.OFF_SCREEN=True：macOS Cocoa 离屏出图一次成功",
+        "cell_centers 不带点数据：箭头直接抽样原顶点 add_arrows",
+        "0.49 的 streamlines 无 source 参数 → streamlines_from_source"
+      ]
+    }
+  ]
+}

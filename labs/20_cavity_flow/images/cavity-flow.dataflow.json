@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "投影法方腔流对照实验",
+    "locale": "zh-CN",
+    "viewBox": [
+      1040,
+      620
+    ],
+    "quality_profile": "showcase"
+  },
+  "stages": [
+    {
+      "label": "交错网格初始化"
+    },
+    {
+      "label": "时间推进循环"
+    },
+    {
+      "label": "压力泊松谱解"
+    },
+    {
+      "label": "Ghia 对照与验收"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "init",
+      "type": "backend",
+      "label": "MAC 交错网格布局",
+      "sublabel": "u(N,N+1)·v(N+1,N) 互为转置",
+      "stage": 0,
+      "row": 1,
+      "width": 150,
+      "tag": "65 / 129 两档"
+    },
+    {
+      "id": "predict",
+      "type": "backend",
+      "label": "预测步：对流+扩散",
+      "sublabel": "中心差分 + 显式推进",
+      "stage": 1,
+      "row": 1,
+      "width": 150,
+      "tag": "dt=0.25h²/ν"
+    },
+    {
+      "id": "bc",
+      "type": "backend",
+      "label": "边界 ghost 行列",
+      "sublabel": "盖 ghost=2U−u[N−1]·底镜像",
+      "stage": 1,
+      "row": 3,
+      "width": 150,
+      "tag": "切向驱动无穿透"
+    },
+    {
+      "id": "poisson",
+      "type": "backend",
+      "label": "压力泊松 DCT-II 谱解",
+      "sublabel": "镜像 Neumann 阵精确对角化",
+      "stage": 2,
+      "row": 1,
+      "width": 150,
+      "tag": "免迭代·无奇异"
+    },
+    {
+      "id": "compat",
+      "type": "backend",
+      "label": "相容性守卫",
+      "sublabel": "Σdiv=0 无穿透自动满足",
+      "stage": 2,
+      "row": 3,
+      "width": 150,
+      "tag": "纯 Neumann 防护"
+    },
+    {
+      "id": "project",
+      "type": "backend",
+      "label": "投影步 u−=∇φ",
+      "sublabel": "面上速度取相邻 cell φ 差",
+      "stage": 2,
+      "row": 0,
+      "width": 150,
+      "tag": "散度→1e-14"
+    },
+    {
+      "id": "ghia",
+      "type": "backend",
+      "label": "Ghia 1982 中心线对照",
+      "sublabel": "u 切 x=0.5 竖线·v 切 y=0.5 横线",
+      "stage": 3,
+      "row": 1,
+      "width": 150,
+      "tag": "误差 2.6% / 0.6%"
+    },
+    {
+      "id": "diag",
+      "type": "backend",
+      "label": "pytest 验收与出图",
+      "sublabel": "两档误差+散度断言",
+      "stage": 3,
+      "row": 2,
+      "width": 150,
+      "tag": "3 passed"
+    }
+  ],
+  "flows": [
+    {
+      "id": "init-to-predict",
+      "from": "init",
+      "to": "predict",
+      "label": "初始零场",
+      "variant": "emphasis"
+    },
+    {
+      "id": "predict-to-bc",
+      "from": "predict",
+      "to": "bc",
+      "label": "扩散含 ghost",
+      "labelAt": [
+        315,
+        314
+      ]
+    },
+    {
+      "id": "predict-to-poisson",
+      "from": "predict",
+      "to": "poisson",
+      "label": "div(u*)"
+    },
+    {
+      "id": "poisson-to-compat",
+      "from": "poisson",
+      "to": "compat",
+      "label": "谱域校验",
+      "labelAt": [
+        530,
+        314
+      ]
+    },
+    {
+      "id": "poisson-to-project",
+      "from": "poisson",
+      "to": "project",
+      "label": "φ",
+      "variant": "emphasis"
+    },
+    {
+      "id": "project-to-ghia",
+      "from": "project",
+      "to": "ghia",
+      "label": "推进至 t=60"
+    },
+    {
+      "id": "ghia-to-diag",
+      "from": "ghia",
+      "to": "diag",
+      "label": "err_u / err_v",
+      "labelAt": [
+        745,
+        314
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "两大对称陷阱",
+      "items": [
+        "Poisson 符号：A=−h²∇² ⇒ rhs=−h²·div（取正号散度翻倍 2.0×）",
+        "Ghia u 表是 x=0.5 竖直切割（y 自变量），v 表才是 y=0.5 水平切割",
+        "初版 u 表数值整表错误：盖端 y=1 应为 1.0 而非 0"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "谱解泊松方程",
+      "items": [
+        "镜像 Neumann 五点阵被 DCT-II 基精确对角化（非 DCT-I）",
+        "特征值 2−2cos(kπ/N)，二维 λk+λl 谱域逐点相除",
+        "O(N²logN) 每步毫秒级：129 网格 39322 步仅 17 秒"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "交错网格细节",
+      "items": [
+        "盖驱动经 ghost 行进入扩散，盖速度不落任何自由度",
+        "v 的顶底壁是真实行（v=0），左右壁才是 ghost 列",
+        "同位网格 div∘grad 为跳点阵（奇偶解耦），须 Rhie–Chow"
+      ]
+    }
+  ]
+}
