@@ -11,9 +11,9 @@
 
 ## 阶段计时
 
-- geometry: 0.00s
-- meshing: 0.13s
-- solving: 0.22s
+- geometry: 0.03s
+- meshing: 0.12s
+- solving: 0.20s
 - postprocess: 0.52s
 
 ## 端部挠度对照
